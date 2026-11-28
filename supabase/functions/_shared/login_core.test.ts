@@ -17,12 +17,16 @@ let accounts: Map<string, { userId: string; telegramUserId: number | null }>;
 let sent: { chatId: number; text: string; markup: any }[];
 let counter: number;
 let deps: Deps;
+let menus: { chatId: number; text: string; url: string }[];
+let owners: Map<number, { language: string | null }>;
 
 beforeEach(() => {
   clock = new Date('2026-11-22T10:00:00Z');
   tokens = new Map();
   accounts = new Map();
   sent = [];
+  menus = [];
+  owners = new Map();
   counter = 0;
   deps = {
     botUsername: 'actra_test_bot',
@@ -60,7 +64,10 @@ beforeEach(() => {
     },
     telegram: {
       sendMessage: async (chatId, text, markup) => void sent.push({ chatId, text, markup }),
+      setMenuButton: async (chatId, text, url) => void menus.push({ chatId, text, url }),
     },
+    owners: { byTelegram: async (id) => owners.get(id) ?? null },
+    panelUrl: 'https://panel.example/owner',
   };
 });
 
@@ -409,4 +416,86 @@ test('a deletion that stopped before closing the auth user: signing in again clo
   assert.equal(world.users.get(oldId)!.banned, true);
   assert.equal(world.users.get(oldId)!.email, `deleted-${oldId}@login.test`, 'renamed on the sign-in domain');
   assert.equal(world.users.get(newId)!.email, '77010000001@login.test');
+});
+
+// ---- Owner panel entry points ----
+
+const panel = (from: number, language_code = 'en'): TelegramUpdate => ({
+  message: { chat: { id: from, type: 'private' }, from: { id: from, language_code }, text: '/panel' },
+});
+const panelKeyboard = (language: 'uz' | 'ru' | 'kk' | 'en') => ({
+  inline_keyboard: [[{ text: botTexts[language].panelButton, web_app: { url: 'https://panel.example/owner' } }]],
+});
+
+test("/panel from an owner sends the web_app button in the owner's language and sets the menu button", async () => {
+  owners.set(5, { language: 'kk' });
+  await handleUpdate(deps, panel(5, 'en')); // Telegram says English, the profile says Kazakh
+  assert.equal(lastMessage().chatId, 5);
+  assert.equal(lastMessage().text, botTexts.kk.panelIntroOwner);
+  assert.deepEqual(lastMessage().markup, panelKeyboard('kk'));
+  assert.deepEqual(menus, [{ chatId: 5, text: botTexts.kk.panelButton, url: 'https://panel.example/owner' }]);
+});
+
+test("an owner with no profile language gets Telegram's, then Russian", async () => {
+  owners.set(5, { language: null });
+  await handleUpdate(deps, panel(5, 'uz'));
+  assert.equal(lastMessage().text, botTexts.uz.panelIntroOwner);
+  await handleUpdate(deps, panel(5, 'fr'));
+  assert.equal(lastMessage().text, botTexts.ru.panelIntroOwner);
+});
+
+test('/panel from a non-owner sends the visitor text with the button', async () => {
+  await handleUpdate(deps, panel(9, 'uz'));
+  assert.equal(lastMessage().text, botTexts.uz.panelIntroVisitor);
+  assert.deepEqual(lastMessage().markup, panelKeyboard('uz'));
+  assert.deepEqual(menus, [], 'no menu button for a visitor');
+});
+
+test('/start without a token from an owner offers the panel', async () => {
+  owners.set(5, { language: 'ru' });
+  await handleUpdate(deps, start(5, undefined, 'en'));
+  assert.equal(lastMessage().text, botTexts.ru.panelIntroOwner);
+  assert.deepEqual(lastMessage().markup, panelKeyboard('ru'));
+  assert.equal(menus.length, 1);
+});
+
+test('/start without a token from a stranger still sends openApp', async () => {
+  await handleUpdate(deps, start(9, undefined, 'en'));
+  assert.equal(lastMessage().text, botTexts.en.openApp);
+  assert.deepEqual(lastMessage().markup, { remove_keyboard: true });
+  assert.deepEqual(menus, []);
+});
+
+test('no panelUrl: today\'s texts, no button, no menu button', async () => {
+  deps.panelUrl = '';
+  owners.set(5, { language: 'en' });
+  await handleUpdate(deps, panel(5));
+  assert.equal(lastMessage().text, botTexts.en.openApp);
+  assert.deepEqual(lastMessage().markup, { remove_keyboard: true });
+  await handleUpdate(deps, start(5));
+  assert.equal(lastMessage().text, botTexts.en.openApp);
+  assert.deepEqual(menus, []);
+});
+
+test('the panel message goes out even if the menu button cannot be set', async () => {
+  owners.set(5, { language: 'en' });
+  deps.telegram.setMenuButton = async () => {
+    throw new Error('Telegram says no');
+  };
+  await handleUpdate(deps, panel(5));
+  assert.equal(lastMessage().text, botTexts.en.panelIntroOwner);
+});
+
+test('/start with a token still signs an owner in as before', async () => {
+  owners.set(5, { language: 'en' });
+  const login = await startLogin(deps, { language: 'en' });
+  await handleUpdate(deps, start(5, login.token));
+  assert.equal(lastMessage().text, botTexts.en.askContact);
+  assert.deepEqual(menus, []);
+});
+
+test('every language has the panel texts', () => {
+  for (const l of ['uz', 'ru', 'kk', 'en'] as const) {
+    for (const k of ['panelIntroOwner', 'panelIntroVisitor', 'panelButton'] as const) assert.ok(botTexts[l][k].length > 0);
+  }
 });

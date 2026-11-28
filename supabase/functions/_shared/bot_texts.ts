@@ -18,6 +18,12 @@ export interface BotTexts {
   ownNumberOnly: string;
   linkExpired: string;
   openApp: string;
+  /** /panel (and a bare /start) for a venue owner, above the panel button. */
+  panelIntroOwner: string;
+  /** /panel for everyone else: the button opens the Actra landing page. */
+  panelIntroVisitor: string;
+  /** The inline button and the owner's menu button. */
+  panelButton: string;
 }
 
 export const botTexts: Record<Language, BotTexts> = {
@@ -31,6 +37,9 @@ export const botTexts: Record<Language, BotTexts> = {
     ownNumberOnly: 'Iltimos, pastdagi tugma orqali oʻz raqamingizni yuboring. Boshqa kontakt qabul qilinmaydi.',
     linkExpired: 'Bu havola eskirgan. Actra ilovasida “Telegram orqali davom etish” tugmasini qayta bosing.',
     openApp: 'Bu Actra ilovasiga kirish boti. Ilovani oching va “Telegram orqali davom etish” tugmasini bosing.',
+    panelIntroOwner: 'Owner paneli tayyor: bronlar, kalendar va hisobotlar bir joyda. Ochish uchun pastdagi tugmani bosing.',
+    panelIntroVisitor: 'Bu Actra — sport maydonlarini bron qilish ilovasi. Pastdagi tugma orqali u haqida bilib oling.',
+    panelButton: 'Owner paneli',
   },
   ru: {
     askContact:
@@ -42,6 +51,9 @@ export const botTexts: Record<Language, BotTexts> = {
     ownNumberOnly: 'Пожалуйста, отправьте свой номер кнопкой ниже. Чужой контакт не подойдёт.',
     linkExpired: 'Эта ссылка устарела. Нажмите «Продолжить через Telegram» в приложении Actra ещё раз.',
     openApp: 'Это бот для входа в Actra. Откройте приложение и нажмите «Продолжить через Telegram».',
+    panelIntroOwner: 'Панель владельца готова: брони, календарь и отчёты в одном месте. Нажмите кнопку ниже, чтобы открыть.',
+    panelIntroVisitor: 'Это Actra — приложение для бронирования спортивных площадок. Нажмите кнопку ниже, чтобы узнать подробнее.',
+    panelButton: 'Панель владельца',
   },
   kk: {
     askContact:
@@ -53,6 +65,9 @@ export const botTexts: Record<Language, BotTexts> = {
     ownNumberOnly: 'Өтінеміз, төмендегі түймені басып, өз нөміріңізді жіберіңіз. Басқа адамның контактісі қабылданбайды.',
     linkExpired: 'Бұл сілтеменің мерзімі өтті. Actra қолданбасында «Telegram арқылы жалғастыру» түймесін қайта басыңыз.',
     openApp: 'Бұл Actra қолданбасына кіруге арналған бот. Қолданбаны ашып, «Telegram арқылы жалғастыру» түймесін басыңыз.',
+    panelIntroOwner: 'Иесі панелі дайын: брондар, күнтізбе және есептер бір жерде. Ашу үшін төмендегі түймені басыңыз.',
+    panelIntroVisitor: 'Бұл Actra — спорт алаңдарын броньдауға арналған қолданба. Толығырақ білу үшін төмендегі түймені басыңыз.',
+    panelButton: 'Иесі панелі',
   },
   en: {
     askContact:
@@ -64,5 +79,8 @@ export const botTexts: Record<Language, BotTexts> = {
     ownNumberOnly: 'Please share your own number with the button below. Another contact will not work.',
     linkExpired: 'This link has expired. Tap “Continue with Telegram” in the Actra app again.',
     openApp: 'This bot signs you in to Actra. Open the app and tap “Continue with Telegram”.',
+    panelIntroOwner: 'Your owner panel is ready: bookings, calendar and reports in one place. Tap the button below to open it.',
+    panelIntroVisitor: 'This is Actra, an app for booking sports venues. Tap the button below to learn more.',
+    panelButton: 'Owner panel',
   },
 };

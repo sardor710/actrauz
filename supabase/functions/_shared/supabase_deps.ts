@@ -102,9 +102,21 @@ export function makeWebAppDeps(): WebAppDeps {
   };
 }
 
+/** setChatMenuButton: a Mini App button for one chat. Throws when Telegram refuses. */
+const setMenuButton = (botToken: string) => async (chatId: number, text: string, url: string) => {
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/setChatMenuButton`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, menu_button: { type: 'web_app', text, web_app: { url } } }),
+  });
+  if (!res.ok) throw new Error(`Telegram setChatMenuButton failed: ${res.status} ${(await res.text()).slice(0, 500)}`);
+};
+
 export function makeDeps(): Deps {
   const admin = adminClient();
   const botToken = env('TELEGRAM_BOT_TOKEN');
+  const findAccount = findByTelegram(admin);
+  const hasVenue = ownsVenue(admin);
 
   const authAccounts: AuthAccounts = {
     create: async (email, phone) => {
@@ -189,7 +201,17 @@ export function makeDeps(): Deps {
         });
         if (!res.ok) throw new Error(`Telegram sendMessage failed: ${res.status} ${await res.text()}`);
       },
+      setMenuButton: setMenuButton(botToken),
     },
+    // The owner rule lives in findByTelegram + ownsVenue only.
+    owners: {
+      byTelegram: async (telegramUserId: number) => {
+        const account = await findAccount(telegramUserId);
+        return account && (await hasVenue(account.userId)) ? { language: account.language } : null;
+      },
+    },
+    // Empty: no /panel button and no owner menu button.
+    panelUrl: Deno.env.get('OWNER_PANEL_URL') ?? '',
   };
 }
 

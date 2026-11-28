@@ -80,12 +80,18 @@ export async function authUserFor(auth: AuthAccounts, email: string, phone: stri
 
 export interface Telegram {
   sendMessage(chatId: number, text: string, replyMarkup?: unknown): Promise<void>;
+  /** Gives one chat a menu button that opens the Mini App at `url`. */
+  setMenuButton(chatId: number, text: string, url: string): Promise<void>;
 }
 
 export interface Deps {
   tokens: TokenStore;
   users: UserStore;
   telegram: Telegram;
+  /** A venue owner: linked to this Telegram account, not deleted, owns a venue. */
+  owners: { byTelegram(telegramUserId: number): Promise<{ language: string | null } | null> };
+  /** Where the owner panel (Telegram Mini App) lives. Empty: no panel entry points. */
+  panelUrl: string;
   botUsername: string;
   now(): Date;
   /** 32 characters from [A-Za-z0-9_-]: valid as a Telegram start parameter. */
@@ -180,6 +186,38 @@ const shareContactKeyboard = (language: Language) => ({
 
 const removeKeyboard = { remove_keyboard: true };
 
+/**
+ * The owner panel offer: the owner's own text and a menu button for the chat,
+ * or, for /panel only, the visitor text (the button opens the Actra landing
+ * page). A bare /start from a non-owner, and any chat with no panel URL
+ * configured, gets what the bot always said.
+ */
+async function offerPanel(
+  deps: Deps,
+  chatId: number,
+  senderId: number,
+  telegramLanguage: Language,
+  visitorsToo: boolean,
+): Promise<void> {
+  const plain = () => deps.telegram.sendMessage(chatId, botTexts[telegramLanguage].openApp, removeKeyboard);
+  if (!deps.panelUrl) return plain();
+
+  const owner = await deps.owners.byTelegram(senderId);
+  if (!owner && !visitorsToo) return plain();
+  const language = owner ? pickLanguage(owner.language ?? telegramLanguage) : telegramLanguage;
+  const texts = botTexts[language];
+  await deps.telegram.sendMessage(chatId, owner ? texts.panelIntroOwner : texts.panelIntroVisitor, {
+    inline_keyboard: [[{ text: texts.panelButton, web_app: { url: deps.panelUrl } }]],
+  });
+  if (!owner) return;
+  // A convenience: the message and its button are already delivered.
+  try {
+    await deps.telegram.setMenuButton(chatId, texts.panelButton, deps.panelUrl);
+  } catch (error) {
+    console.error('could not set the owner menu button', error);
+  }
+}
+
 export async function handleUpdate(deps: Deps, update: TelegramUpdate): Promise<void> {
   const message = update.message;
   // Sign-in happens in a private chat with the player, nowhere else.
@@ -190,9 +228,11 @@ export async function handleUpdate(deps: Deps, update: TelegramUpdate): Promise<
   const fallback = pickLanguage(message.from.language_code);
   const now = deps.now();
 
+  if (/^\/panel(@\w+)?(\s|$)/.test(message.text ?? '')) return offerPanel(deps, chatId, senderId, fallback, true);
+
   if (message.text?.startsWith('/start')) {
     const token = message.text.split(/\s+/)[1];
-    if (!token) return deps.telegram.sendMessage(chatId, botTexts[fallback].openApp, removeKeyboard);
+    if (!token) return offerPanel(deps, chatId, senderId, fallback, false);
 
     const row = await deps.tokens.get(token);
     const usable = row !== null && !isExpired(row, now) && (row.status === 'pending' || row.status === 'awaiting_contact');
