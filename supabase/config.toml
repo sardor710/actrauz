@@ -16,6 +16,10 @@ sql_paths = ["./seed.sql"]
 [functions.telegram-login]
 verify_jwt = false
 
+# The Telegram Mini App signs owners in with Telegram's signed initData, not a JWT.
+[functions.telegram-webapp-login]
+verify_jwt = false
+
 # Called by Telegram, which cannot send a JWT. The function checks the
 # secret header registered with setWebhook instead.
 [functions.telegram-webhook]
