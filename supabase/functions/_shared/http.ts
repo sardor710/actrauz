@@ -5,6 +5,8 @@ import { deleteAccount } from './delete_account_core.ts';
 import type { DeleteDeps } from './delete_account_core.ts';
 import { claimLogin, handleUpdate, startLogin } from './login_core.ts';
 import type { Deps, TelegramUpdate } from './login_core.ts';
+import { runOwnerReport } from './owner_report_core.ts';
+import type { ReportDeps } from './owner_report_core.ts';
 import { webAppLogin } from './webapp_login_core.ts';
 import type { WebAppDeps } from './webapp_login_core.ts';
 
@@ -113,4 +115,36 @@ export async function handleWebhookRequest(deps: () => Deps, secret: string, req
     console.error('telegram-webhook failed:', e);
   }
   return new Response('ok');
+}
+
+/**
+ * The Monday job (pg_cron via pg_net). POST with x-actra-cron-secret equal to
+ * the function secret; body {week_start?, only_owner?, dry_run?}. A dry run
+ * formats the reports and sends and logs nothing.
+ */
+export async function handleOwnerReportRequest(deps: () => ReportDeps, secret: string, req: Request): Promise<Response> {
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!secret || req.headers.get('x-actra-cron-secret') !== secret) return json({ error: 'unauthorized' }, 401);
+
+  let body: Record<string, unknown> = {};
+  try {
+    const parsed = await req.json();
+    if (parsed && typeof parsed === 'object') body = parsed;
+  } catch {
+    // An empty body is the normal cron call.
+  }
+
+  try {
+    const weekStart = typeof body.week_start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.week_start) ? body.week_start : undefined;
+    return json(
+      await runOwnerReport(deps(), {
+        weekStart,
+        onlyOwner: typeof body.only_owner === 'string' ? body.only_owner : undefined,
+        dryRun: body.dry_run === true,
+      }),
+    );
+  } catch (e) {
+    console.error('owner-weekly-report failed:', e);
+    return json({ error: 'server_error' }, 500);
+  }
 }
