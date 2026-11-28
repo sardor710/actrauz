@@ -216,6 +216,15 @@ void main() {
     expect(find.textContaining('query_id'), findsNothing);
   });
 
+  testWidgets('the launch fragment as the browser\'s location (the web path) ends on the owner list', (tester) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = _telegramLaunchFragment;
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    await pumpMiniApp(tester);
+
+    expect(find.byType(OwnerVenuesScreen), findsOneWidget);
+    expect(find.textContaining('tgWebApp'), findsNothing);
+  });
+
   testWidgets('Telegram back button pops from calendar to venues', (tester) async {
     final bridge = await pumpMiniApp(tester, signIn: () async => MiniAppOwner(language: 'en'));
     expect(bridge.backButtonVisible.last, isFalse);
