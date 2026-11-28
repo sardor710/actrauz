@@ -50,9 +50,10 @@ Future<FakeTelegramBridge> pumpMiniApp(
   Future<MiniAppSignIn> Function()? signIn,
   String initialLocation = '/',
   FakeTelegramBridge? bridge,
+  Map<String, Object> prefs = const {},
 }) async {
-  SharedPreferences.setMockInitialValues({});
-  final prefs = await SharedPreferences.getInstance();
+  SharedPreferences.setMockInitialValues(prefs);
+  final sharedPrefs = await SharedPreferences.getInstance();
   await initializeDateFormatting();
   tester.view.physicalSize = const Size(900, 3400);
   tester.view.devicePixelRatio = 1.0;
@@ -62,7 +63,7 @@ Future<FakeTelegramBridge> pumpMiniApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sharedPrefsProvider.overrideWithValue(prefs),
+        sharedPrefsProvider.overrideWithValue(sharedPrefs),
         clockProvider.overrideWithValue(() => _sundayMorning),
         telegramBridgeProvider.overrideWithValue(fake),
         miniAppInitialLocationProvider.overrideWithValue(initialLocation),
@@ -143,6 +144,19 @@ void main() {
     expect(find.byType(OwnerDashboardScreen), findsNothing);
   });
 
+  testWidgets('a session from an earlier launch does not open owner screens for a visitor', (tester) async {
+    await pumpMiniApp(
+      tester,
+      prefs: {'lang': 'ru', 'city': 'tashkent', 'user_name': 'Old'},
+      signIn: () async => MiniAppVisitor(language: 'uz'),
+      initialLocation: '/owner/v1/dashboard',
+    );
+
+    expect(find.byType(LandingScreen), findsOneWidget);
+    expect(find.text(uz.miniLandingTitle), findsOneWidget);
+    expect(find.byType(OwnerDashboardScreen), findsNothing);
+  });
+
   testWidgets('/home redirects to /owner', (tester) async {
     await pumpMiniApp(tester, signIn: () async => MiniAppOwner(language: 'en'), initialLocation: '/home');
 
@@ -210,6 +224,21 @@ void main() {
     test('falls back to Russian for an unsupported language', () async {
       final result = await signInWith(FakeTelegramBridge(languageCode: 'de'));
       expect(result, isA<MiniAppOwner>().having((o) => o.language, 'language', 'ru'));
+    });
+  });
+
+  group('miniAppRedirect', () {
+    test('keeps an owner location for after sign-in', () {
+      expect(miniAppRedirect(Uri.parse('/owner/v1/dashboard'), ownerReady: false), '/?next=%2Fowner%2Fv1%2Fdashboard');
+      expect(miniAppRedirect(Uri.parse('/owner/v1/dashboard'), ownerReady: true), isNull);
+    });
+
+    test('never keeps launch parameters glued to an owner location', () {
+      for (final location in ['/owner/v1/dashboard&tgWebAppData=secret', '/owner&tgWebAppData=secret', '/owner/v1/x/y']) {
+        final to = miniAppRedirect(Uri.parse(location), ownerReady: false);
+        expect(to, '/', reason: location);
+        expect(miniAppRedirect(Uri.parse(location), ownerReady: true), '/owner', reason: location);
+      }
     });
   });
 

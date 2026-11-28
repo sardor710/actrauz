@@ -59,8 +59,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     }
   }
 
-  static String _ownerLocation(String? next) =>
-      next != null && (next == '/owner' || next.startsWith('/owner/')) ? next : '/owner';
+  static String _ownerLocation(String? next) => next != null && isOwnerLocation(next) ? next : '/owner';
 
   @override
   Widget build(BuildContext context) {

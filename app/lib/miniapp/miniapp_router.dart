@@ -16,18 +16,22 @@ final miniAppInitialLocationProvider = Provider<String>((ref) => '/');
 /// count, since the person may no longer manage a venue.
 final miniAppOwnerReadyProvider = StateProvider<bool>((ref) => false);
 
+/// An owner screen's location and nothing more: `/owner`, `/owner/<venue>`,
+/// `/owner/<venue>/settings` or `/owner/<venue>/dashboard`.
+bool isOwnerLocation(String path) => _ownerLocation.hasMatch(path);
+final _ownerLocation = RegExp(r'^/owner(/[A-Za-z0-9_-]+(/(settings|dashboard))?)?$');
+
 /// Where a location goes: the owner screens wait for this launch's sign-in
 /// (remembering the one asked for in `next`), and anything that is not an
 /// owner screen, such as the launch parameters Telegram puts in the URL
-/// fragment, starts at sign-in. Only an owner path is kept, never anything
-/// else from the location.
+/// fragment, starts at sign-in. Only an exact owner location is kept, never
+/// anything else from the location.
 String? miniAppRedirect(Uri location, {required bool ownerReady}) {
   final path = location.path;
   // The owner screens' back buttons fall back to the app's home.
   if (path == '/home') return '/owner';
   if (path == '/' || path == '/landing') return null;
-  final isOwner = path == '/owner' || path.startsWith('/owner/');
-  if (!isOwner) return ownerReady ? '/owner' : '/';
+  if (!isOwnerLocation(path)) return ownerReady ? '/owner' : '/';
   if (!ownerReady) return Uri(path: '/', queryParameters: {'next': path}).toString();
   return null;
 }
