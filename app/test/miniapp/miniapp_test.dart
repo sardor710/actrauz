@@ -17,6 +17,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// What Telegram puts in the URL fragment when it opens the mini app: no
+/// leading slash, the launch data percent-encoded.
+const _telegramLaunchFragment =
+    r'tgWebAppData=query_id%3DAAH...%26user%3D%257B%2522id%2522%253A1%257D%26auth_date%3D1%26hash%3Dabc'
+    r'&tgWebAppVersion=8.0&tgWebAppPlatform=android'
+    r'&tgWebAppThemeParams=%7B%22bg_color%22%3A%22%23ffffff%22%7D';
+
 /// Sunday 22 Nov 2026, 10:00 in Tashkent (UTC+5).
 final _sundayMorning = DateTime.utc(2026, 11, 22, 5, 0);
 
@@ -174,6 +181,15 @@ void main() {
     expect(find.textContaining('secret'), findsNothing);
   });
 
+  testWidgets('a real Telegram launch fragment (no slash, percent-encoded) ends on the owner list', (tester) async {
+    await pumpMiniApp(tester, initialLocation: _telegramLaunchFragment);
+
+    expect(find.byType(OwnerVenuesScreen), findsOneWidget);
+    expect(find.text('Lochin Padel Club'), findsOneWidget);
+    expect(find.textContaining('tgWebApp'), findsNothing);
+    expect(find.textContaining('query_id'), findsNothing);
+  });
+
   testWidgets('Telegram back button pops from calendar to venues', (tester) async {
     final bridge = await pumpMiniApp(tester, signIn: () async => MiniAppOwner(language: 'en'));
     expect(bridge.backButtonVisible.last, isFalse);
@@ -231,6 +247,19 @@ void main() {
     test('keeps an owner location for after sign-in', () {
       expect(miniAppRedirect(Uri.parse('/owner/v1/dashboard'), ownerReady: false), '/?next=%2Fowner%2Fv1%2Fdashboard');
       expect(miniAppRedirect(Uri.parse('/owner/v1/dashboard'), ownerReady: true), isNull);
+    });
+
+    test('a real Telegram launch fragment starts at sign-in', () {
+      expect(miniAppRedirect(Uri.parse(_telegramLaunchFragment), ownerReady: false), '/');
+      expect(miniAppRedirect(Uri.parse(_telegramLaunchFragment), ownerReady: true), '/owner');
+    });
+
+    test('the start location: the browser\'s wins, a slash-less fragment starts at sign-in', () {
+      expect(miniAppStartLocation('/', _telegramLaunchFragment), '/');
+      expect(miniAppStartLocation(_telegramLaunchFragment, '/'), '/');
+      expect(miniAppStartLocation('/', '/owner/v1/dashboard'), '/owner/v1/dashboard');
+      expect(miniAppStartLocation('/owner/v1', '/'), '/owner/v1');
+      expect(miniAppStartLocation('/', ''), '/');
     });
 
     test('never keeps launch parameters glued to an owner location', () {

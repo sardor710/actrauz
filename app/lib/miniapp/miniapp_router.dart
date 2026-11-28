@@ -7,9 +7,22 @@ import 'boot_screen.dart';
 import 'landing_screen.dart';
 import 'telegram_bridge.dart';
 
-/// Where the mini app starts; on the web the browser's location wins. Tests
-/// override it to open a deep link.
+/// Where the mini app starts when the browser's location says nothing (it
+/// wins on the web, see [miniAppStartLocation]). Tests override it to open a
+/// deep link or a launch fragment.
 final miniAppInitialLocationProvider = Provider<String>((ref) => '/');
+
+/// The location the router starts at: the browser's ([platformLocation],
+/// the URL fragment on the web), else [requested]. Telegram opens the mini
+/// app with its launch data as the fragment, which has no leading slash
+/// (`tgWebAppData=...`); go_router cannot match such a location at all, so
+/// anything not starting with `/` starts at sign-in. The redirect then keeps
+/// only an exact owner location.
+@visibleForTesting
+String miniAppStartLocation(String requested, String platformLocation) {
+  final location = platformLocation != '/' && platformLocation.isNotEmpty ? platformLocation : requested;
+  return location.startsWith('/') ? location : '/';
+}
 
 /// Set by the boot screen once this launch signed in a venue owner. Only then
 /// do the owner screens open: a session left from an earlier launch does not
@@ -43,7 +56,12 @@ final miniAppRouterProvider = Provider<GoRouter>((ref) {
   bool ownerReady() => ref.read(miniAppOwnerReadyProvider);
 
   final router = GoRouter(
-    initialLocation: ref.watch(miniAppInitialLocationProvider),
+    initialLocation: miniAppStartLocation(
+      ref.watch(miniAppInitialLocationProvider),
+      WidgetsBinding.instance.platformDispatcher.defaultRouteName,
+    ),
+    // The start location above already took the browser's into account.
+    overridePlatformDefaultLocation: true,
     redirect: (context, state) => miniAppRedirect(state.uri, ownerReady: ownerReady()),
     // An owner link to a screen that does not exist. The location is never
     // shown: it may carry Telegram's launch data.
