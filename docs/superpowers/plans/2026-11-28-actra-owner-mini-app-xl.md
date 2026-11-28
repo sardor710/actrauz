@@ -5,7 +5,7 @@
 ## Progress
 | Status | Wave | Done | Last updated | Next action |
 |---|---|---|---|---|
-| Draft – plan | – | 0/9 | 2026-11-28 | Await plan approval and execution method |
+| Done – partial (T8 waits for the founder's go) | 8 | 8/9 | 2026-11-28 | Founder's go for T8: deploy, live check, tunnel, phone test |
 
 Status values: `Draft – requirement` → `Draft – plan` → `Executing` → `Done` | `Done – partial` | `Blocked`
 Markers: `[ ]` pending · `[~]` in progress · `[x]` done (+evidence) · `[!]` blocked (+reason) · `[-]` dropped
@@ -121,7 +121,7 @@ Waves (at most 2 parallel units, disjoint write scopes; parallel agents use thei
 - Owner = row in `public.venue_owners`; Telegram link = `public.profile_contacts.telegram_user_id`.
 - initData max age: 24 h (`86400` s).
 - Report: previous Monday–Sunday in venue time; bookings = `bookings_app + bookings_walk_in`, revenue = `revenue_paid` from `app.owner_dashboard`; change `+N%` / `−N%` (rounded to whole %), `new` when prior = 0 and current > 0, `–` when both 0; money via the venue currency, never converted; per-currency totals when the owner has >1 venue.
-- Cron: `0 4-18 * * 1` (UTC). Permanent Telegram refusals (HTTP 403, or 400 "chat not found") logged as `failed`, not retried that week.
+- Cron: `0 4-20 * * 1` (UTC) (was 4-18; widened in the final fix wave so a stale claim is retried). Permanent Telegram refusals (HTTP 403, or 400 "chat not found") logged as `failed`, not retried that week.
 - No secrets in git; bot token never in SQL. New secrets: `OWNER_PANEL_URL`, `OWNER_REPORT_SECRET` in `supabase/.env` and function secrets.
 - Schema via `node scripts/deploy.mjs migrations`. Nothing deployed, pushed or sent to real owners without the founder's go.
 
@@ -135,9 +135,9 @@ Waves (at most 2 parallel units, disjoint write scopes; parallel agents use thei
 ---
 
 ### Task 0: Worktree
-- [ ] Create worktree `D:\actra\.worktrees\owner-bot` on new branch `owner-bot` from `main` (4626f59) via `superpowers:using-git-worktrees`; copy git-ignored `supabase/.env` and `app/env/dev.json` from `D:\actra`; run `npm install` in `supabase/` (or reuse node_modules) and `flutter pub get` in `app/`.
-- [ ] Baseline: `cd supabase && npm test` → 534 pass; `cd app && flutter test` → 850 pass. Record actual numbers here.
-- [ ] Add preview entry `actra-owner-bot` (port 5691) to `D:\actra\.claude\launch.json` only (main checkout, uncommitted, like earlier entries), running the mini app on sample data (T2 adds `app/tool/run_web_owner_bot_sample.cmd`).
+- [x] Create worktree `D:\actra\.worktrees\owner-bot` on new branch `owner-bot` from `main` (4626f59) via `superpowers:using-git-worktrees`; copy git-ignored `supabase/.env` and `app/env/dev.json` from `D:\actra`; run `npm install` in `supabase/` (or reuse node_modules) and `flutter pub get` in `app/`.
+- [x] Baseline: `cd supabase && npm test` → 534 pass; `cd app && flutter test` → 850 pass. Record actual numbers here.
+- [x] Add preview entry `actra-owner-bot` (port 5691) to `D:\actra\.claude\launch.json` only (main checkout, uncommitted, like earlier entries), running the mini app on sample data (T2 adds `app/tool/run_web_owner_bot_sample.cmd`).
 
 ### Task 1: Mini app sign-in (backend)
 **Files:** Create `supabase/functions/_shared/webapp_login_core.ts`, `supabase/functions/_shared/webapp_login_core.test.ts`, `supabase/functions/telegram-webapp-login/index.ts`. Modify `supabase/functions/_shared/http.ts` (add `handleWebAppLoginRequest`), `supabase/functions/_shared/supabase_deps.ts` (add `makeWebAppDeps`), `supabase/config.toml` (`[functions.telegram-webapp-login] verify_jwt = false`).
@@ -164,7 +164,7 @@ export async function webAppLogin(deps: WebAppDeps, initData: string): Promise<W
 ```
 HTTP: `POST {init_data}` → 200 with the result JSON (400 `{error:'bad_request'}` for a non-JSON body); CORS as in `http.ts`.
 
-- [ ] **Step 1: failing tests** in `webapp_login_core.test.ts` (test helper signs a payload with Node `crypto` exactly as Telegram does: `secret = HMAC_SHA256(key="WebAppData", msg=botToken)`; `hash = hex(HMAC_SHA256(key=secret, msg=data_check_string))`, data_check_string = `key=value` pairs except `hash`, sorted by key, joined with `\n`):
+- [x] **Step 1: failing tests** in `webapp_login_core.test.ts` (test helper signs a payload with Node `crypto` exactly as Telegram does: `secret = HMAC_SHA256(key="WebAppData", msg=botToken)`; `hash = hex(HMAC_SHA256(key=secret, msg=data_check_string))`, data_check_string = `key=value` pairs except `hash`, sorted by key, joined with `\n`):
   - `verifyInitData accepts a correctly signed payload` → returns `{id: 42, language_code: 'uz', …}`
   - `rejects a wrong hash`, `rejects a missing hash`, `rejects a tampered user field`, `rejects auth_date older than 86400 s`, `rejects a payload signed with another bot token` → `null`
   - `webAppLogin returns owner with token_hash and profile language` (profile `kk`, Telegram `en` → `language: 'kk'`)
@@ -172,10 +172,10 @@ HTTP: `POST {init_data}` → 200 with the result JSON (400 `{error:'bad_request'
   - `returns visitor for an unlinked Telegram id` (no token issued — assert `issueSessionToken` not called)
   - `returns visitor for a linked account with no venue`
   - `returns invalid for bad initData`
-- [ ] **Step 2:** `cd supabase && npm test` → the new tests FAIL (module missing).
-- [ ] **Step 3:** implement `verifyInitData` with Web Crypto (`crypto.subtle`, works in Deno and Node ≥ 20) using constant-time comparison of the hex digests; `webAppLogin` per the interface; `handleWebAppLoginRequest(deps, req)` in `http.ts`; `makeWebAppDeps()` in `supabase_deps.ts` (`findByTelegram`: `profile_contacts` join `profiles` where `deleted_at is null`; reuse existing `issueSessionToken`); function `index.ts` mirrors `telegram-login/index.ts`; reads `TELEGRAM_BOT_TOKEN`.
-- [ ] **Step 4:** `npm test` → all pass (534 + new).
-- [ ] **Step 5:** commit `M9 T1: Telegram mini app sign-in (initData check, telegram-webapp-login)`.
+- [x] **Step 2:** `cd supabase && npm test` → the new tests FAIL (module missing).
+- [x] **Step 3:** implement `verifyInitData` with Web Crypto (`crypto.subtle`, works in Deno and Node ≥ 20) using constant-time comparison of the hex digests; `webAppLogin` per the interface; `handleWebAppLoginRequest(deps, req)` in `http.ts`; `makeWebAppDeps()` in `supabase_deps.ts` (`findByTelegram`: `profile_contacts` join `profiles` where `deleted_at is null`; reuse existing `issueSessionToken`); function `index.ts` mirrors `telegram-login/index.ts`; reads `TELEGRAM_BOT_TOKEN`.
+- [x] **Step 4:** `npm test` → all pass (534 + new).
+- [x] **Step 5:** commit `M9 T1: Telegram mini app sign-in (initData check, telegram-webapp-login)`.
 
 ### Task 2: Mini app shell (Flutter)
 **Files:** Create `app/lib/miniapp/telegram_bridge.dart` (interface + `createTelegramBridge()` via conditional import), `app/lib/miniapp/telegram_bridge_web.dart` (`dart:js_interop` on `window.Telegram.WebApp`), `app/lib/miniapp/telegram_bridge_stub.dart` (no-op, empty initData), `app/lib/miniapp/miniapp_auth.dart`, `app/lib/miniapp/miniapp_router.dart`, `app/lib/miniapp/miniapp_app.dart`, `app/lib/miniapp/boot_screen.dart`, `app/lib/miniapp/landing_screen.dart`, `app/lib/main_owner_bot.dart`, `app/lib/features/owner/owner_routes.dart`, `app/tool/run_web_owner_bot_sample.cmd`, tests under `app/test/miniapp/`. Modify `app/lib/router.dart` (use `ownerRoutes()` for the `/owner` block — no behaviour change), `app/web/index.html` (add `<script src="https://telegram.org/js/telegram-web-app.js"></script>` before `flutter_bootstrap.js`), the four ARB files.
@@ -205,7 +205,7 @@ class OwnerMiniApp extends ConsumerWidget {}              // MaterialApp.router,
 Boot (`/`): watches `miniAppSignInProvider`; owner → `SessionController.setLanguage(language)` then `signIn(fullName ?? l.ownerPanelDefaultName)` (needed: repositories key on `userName`), then `go(requested ?? '/owner')`; visitor → `setLanguage` then `go('/landing')`; invalid/error → landing with a retry line. Onboarding is never shown. Telegram BackButton visible when `router.canPop()`, pressing it pops.
 Landing (`/landing`): Actra name, one-paragraph pitch (from `site/index.html`: book courts and pitches, join games, find players, tournaments in Tashkent, Almaty and Astana), "the app is coming soon", "venue owners manage their venue right here — ask Actra to connect your venue". New ARB keys (all four files): `miniLandingTitle`, `miniLandingPitch`, `miniLandingSoon`, `miniLandingOwners`, `miniSigningIn`, `miniSignInFailed`, `ownerPanelDefaultName`.
 
-- [ ] **Step 1: failing tests** `app/test/miniapp/miniapp_test.dart` with a fake `TelegramBridge` and overridden `miniAppSignInProvider`:
+- [x] **Step 1: failing tests** `app/test/miniapp/miniapp_test.dart` with a fake `TelegramBridge` and overridden `miniAppSignInProvider`:
   - `owner sign-in lands on the owner venues list` (finds `OwnerVenuesScreen`)
   - `visitor lands on the landing page in the visitor's language` (language `uz` → Uzbek `miniLandingTitle`)
   - `invalid sign-in shows the landing page with the failure line`
@@ -213,11 +213,11 @@ Landing (`/landing`): Actra name, one-paragraph pitch (from `site/index.html`: b
   - `/home redirects to /owner`
   - `Telegram back button pops from calendar to venues` (fake bridge records visibility true on calendar, invoking callback returns to `OwnerVenuesScreen`)
   - existing router tests keep passing after `ownerRoutes()` extraction (no edits to them).
-- [ ] **Step 2:** `cd app && flutter test test/miniapp` → FAIL.
-- [ ] **Step 3:** implement per Interfaces; `main_owner_bot.dart` mirrors `main.dart` (prefs, `initializeDateFormatting`, `Supabase.initialize` when `AppConfig.hasBackend`) and runs `OwnerMiniApp` after `bridge.ready(); bridge.expand();`. Keep `city_locator.dart` / geolocator out of the mini app import graph if it breaks the web build (check with Step 5). `run_web_owner_bot_sample.cmd` mirrors `run_web_sample.cmd` with `-t lib/main_owner_bot.dart` and port arg.
-- [ ] **Step 4:** `flutter test` (all) → pass; `flutter analyze` → no issues.
-- [ ] **Step 5:** `flutter build web -t lib/main_owner_bot.dart --dart-define-from-file=env/dev.json` → succeeds (record output size of `build/web/main.dart.js`).
-- [ ] **Step 6:** commit `M9 T2: owner mini app shell (Telegram bridge, sign-in, landing, shared owner routes)`.
+- [x] **Step 2:** `cd app && flutter test test/miniapp` → FAIL.
+- [x] **Step 3:** implement per Interfaces; `main_owner_bot.dart` mirrors `main.dart` (prefs, `initializeDateFormatting`, `Supabase.initialize` when `AppConfig.hasBackend`) and runs `OwnerMiniApp` after `bridge.ready(); bridge.expand();`. Keep `city_locator.dart` / geolocator out of the mini app import graph if it breaks the web build (check with Step 5). `run_web_owner_bot_sample.cmd` mirrors `run_web_sample.cmd` with `-t lib/main_owner_bot.dart` and port arg.
+- [x] **Step 4:** `flutter test` (all) → pass; `flutter analyze` → no issues.
+- [x] **Step 5:** `flutter build web -t lib/main_owner_bot.dart --dart-define-from-file=env/dev.json` → succeeds (record output size of `build/web/main.dart.js`).
+- [x] **Step 6:** commit `M9 T2: owner mini app shell (Telegram bridge, sign-in, landing, shared owner routes)`.
 
 ### Task 3: Weekly report data (SQL)
 **Files:** Create `supabase/migrations/20261129100000_owner_reports.sql`, `supabase/tests/owner_reports.test.mjs`.
@@ -229,15 +229,15 @@ Landing (`/landing`): Actra name, one-paragraph pitch (from `site/index.html`: b
 - `public.owner_weekly_report_service(date)`, `public.owner_report_claim_service(uuid, date)`, `public.owner_report_finish_service(uuid, date, text, text)` — security definer wrappers, `execute` granted to `service_role` only.
 - `app.job_settings (key text primary key, value text)` (no grants) and `app.run_owner_report()` that `net.http_post`s to `job_settings['owner_report_url']` with header `x-actra-cron-secret: job_settings['owner_report_secret']`; scheduled `actra-owner-weekly-report` at `0 4-18 * * 1`, guarded like `20261122100400_jobs.sql` (skip when `pg_cron`/`pg_net` unavailable; skip the HTTP call when settings are missing).
 
-- [ ] **Step 1: failing tests** in `owner_reports.test.mjs` (fixtures from `helpers/fixtures.mjs`; week of `2026-11-23`):
+- [x] **Step 1: failing tests** in `owner_reports.test.mjs` (fixtures from `helpers/fixtures.mjs`; week of `2026-11-23`):
   - `report numbers equal owner_dashboard for the same weeks` (bookings app + walk-in, paid revenue; a `cancelled` booking and an `unverified` one present to prove the status rule)
   - `owner without telegram id is left out`; `deleted owner is left out`; `admin without venue_owners row is left out`
   - `owner with two venues gets both, each with its own currency` (one UZS city venue, one KZT city venue)
   - `claim is won once; a second claim the same week returns false; claim after sent returns false`
   - `stale sending row (>30 min) can be claimed again`; `owner with a log row is not listed again`
   - `service wrappers are not executable by authenticated`
-- [ ] **Step 2:** `npm test` → FAIL. **Step 3:** write the migration. **Step 4:** `npm test` → all pass.
-- [ ] **Step 5:** commit `M9 T3: weekly owner report data, claim log and Monday job`.
+- [x] **Step 2:** `npm test` → FAIL. **Step 3:** write the migration. **Step 4:** `npm test` → all pass.
+- [x] **Step 5:** commit `M9 T3: weekly owner report data, claim log and Monday job`.
 
 ### Task 4: Report texts, sender, `owner-weekly-report` function
 **Files:** Create `supabase/functions/_shared/owner_report_texts.ts`, `supabase/functions/_shared/owner_report_core.ts`, `supabase/functions/_shared/owner_report_core.test.ts`, `supabase/functions/owner-weekly-report/index.ts`. Modify `http.ts` (`handleOwnerReportRequest`), `supabase_deps.ts` (`makeReportDeps`), `config.toml` (`verify_jwt = false`).
@@ -254,23 +254,23 @@ export async function runOwnerReport(deps: ReportDeps, opts: { weekStart?: strin
 ```
 Venue name: the owner's language field (`name_uz` for uz, `name_ru` for ru and kk, `name_en` for en), falling back to any non-null name. Money formatting: thousands separated by a thin space, then currency code (`1 250 000 UZS`). HTTP: `POST` with header `x-actra-cron-secret` equal to env `OWNER_REPORT_SECRET` (else 401); body `{week_start?, only_owner?, dry_run?}`; dry run formats but sends and logs nothing.
 
-- [ ] **Step 1: failing tests** `owner_report_core.test.ts`:
+- [x] **Step 1: failing tests** `owner_report_core.test.ts`:
   - `changeLabel: 120 vs 100 → +20%`, `95 vs 100 → −5%`, `5 vs 0 → new word per language`, `0 vs 0 → –`
   - `formats one venue in each of uz/ru/kk/en` (week range line, venue name, bookings and revenue with change labels, no total line)
   - `two venues same currency → one total line`; `UZS + KZT venues → two total lines, no mixed sum`
   - `escapes HTML in venue names`
   - `previousWeekStart(2026-11-30T04:00Z) → 2026-11-23`; `(2026-11-29T18:59Z, a Sunday 23:59 local) → 2026-11-16`
   - `runOwnerReport sends once per owner and finishes as sent`; `second run sends nothing` (claim false); `permanent refusal finishes failed`; `transient failure leaves it retryable (finish not called with failed)`; `dryRun returns previews, calls neither claim nor send`; `onlyOwner limits to one owner`; `sets the owner's menu button after a successful send`
-- [ ] **Step 2:** FAIL. **Step 3:** implement; add report texts in four languages to `owner_report_texts.ts` (title "Weekly report", range, "Bookings", "Revenue", "Total", new-word, button "Open venue panel"). **Step 4:** `npm test` → pass.
-- [ ] **Step 5:** commit `M9 T4: weekly owner report sender and owner-weekly-report function`.
+- [x] **Step 2:** FAIL. **Step 3:** implement; add report texts in four languages to `owner_report_texts.ts` (title "Weekly report", range, "Bookings", "Revenue", "Total", new-word, button "Open venue panel"). **Step 4:** `npm test` → pass.
+- [x] **Step 5:** commit `M9 T4: weekly owner report sender and owner-weekly-report function`.
 
 ### Task 5: Bot entry points
 **Files:** Modify `supabase/functions/_shared/login_core.ts` (`handleUpdate`, `Deps`), `bot_texts.ts`, `login_core.test.ts`, `supabase_deps.ts`.
 **Produces:** `Deps` gains `owners: { byTelegram(telegramUserId: number): Promise<{ language: string | null } | null> }` (owner = linked, not deleted, has `venue_owners` row) and `panelUrl: string` (env `OWNER_PANEL_URL`, may be empty); `Telegram` gains `setMenuButton(chatId, text, url)`. `BotTexts` gains `panelIntroOwner`, `panelIntroVisitor`, `panelButton`.
 Behaviour: `/panel` → owner: `panelIntroOwner` + inline keyboard `[[{text: panelButton, web_app: {url: panelUrl}}]]`, and `setMenuButton`; non-owner: `panelIntroVisitor` + the same button (opens the landing page). `/start` with no token → owner: as `/panel`; others: unchanged `openApp` text. Empty `panelUrl` → fall back to today's texts with no button. Login flow unchanged.
-- [ ] **Step 1: failing tests** in `login_core.test.ts`: `/panel from an owner sends the web_app button in the owner's language and sets the menu button`; `/panel from a non-owner sends the visitor text with the button`; `/start without token from an owner offers the panel`; `/start without token from a stranger still sends openApp`; `no panelUrl → no button`; all existing login tests unchanged and passing.
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** `npm test` → pass.
-- [ ] **Step 5:** commit `M9 T5: /panel and owner menu button in the bot`.
+- [x] **Step 1: failing tests** in `login_core.test.ts`: `/panel from an owner sends the web_app button in the owner's language and sets the menu button`; `/panel from a non-owner sends the visitor text with the button`; `/start without token from an owner offers the panel`; `/start without token from a stranger still sends openApp`; `no panelUrl → no button`; all existing login tests unchanged and passing.
+- [x] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** `npm test` → pass.
+- [x] **Step 5:** commit `M9 T5: /panel and owner menu button in the bot`.
 
 ### Task 6: Build, tunnel, panel URL, scheduling wiring, live check
 **Files:** Create `app/tool/build_owner_panel.cmd` (`flutter build web -t lib/main_owner_bot.dart --release --dart-define-from-file=env/dev.json --output build/owner_panel`; if Flutter 3.32's `build web` lacks `--output`, copy `build/web` to `build/owner_panel` after the build), `supabase/scripts/panel-url.mjs`, `supabase/scripts/serve-panel.mjs`, `supabase/scripts/e2e-owner-bot.mjs`. Modify `supabase/scripts/deploy.mjs`.
@@ -278,12 +278,12 @@ Behaviour: `/panel` → owner: `panelIntroOwner` + inline keyboard `[[{text: pan
 - `serve-panel.mjs [--port 5690]`: serves `app/build/owner_panel` (static, correct MIME for `.wasm`/`.js`, SPA fallback to `index.html`) and starts `cloudflared tunnel --url http://localhost:<port>`; reads the `https://*.trycloudflare.com` URL from its output and runs `panel-url.mjs` with it; prints the URL. Stops both on Ctrl+C. Fails with a clear message when `cloudflared` is not on PATH (install: `winget install Cloudflare.cloudflared`, **founder's yes first**).
 - `deploy.mjs`: deploy the two new functions; push secrets `OWNER_REPORT_SECRET` (generate + save to `.env` if missing, like `TELEGRAM_WEBHOOK_SECRET`) and `OWNER_PANEL_URL` (when set); upsert `app.job_settings` (`owner_report_url` = `${SUPABASE_URL}/functions/v1/owner-weekly-report`, `owner_report_secret`) via the existing `sql()` helper.
 - `e2e-owner-bot.mjs`: creates a throw-away owner + venue + linked fake Telegram id (pattern of `e2e-owner.mjs`), signs initData with the bot token, calls `telegram-webapp-login` (expects `owner`), exchanges the hash, calls `owner_calendar` and `owner_create_walk_in` as that owner, calls `telegram-webapp-login` with a stranger id (expects `visitor`) and with a 2-day-old auth_date (expects `invalid`), calls `owner-weekly-report` with `{dry_run: true, only_owner}` and checks the preview mentions the venue, then deletes everything it made. Never messages real owners.
-- [ ] Steps: write each script; `node --check` each; run `build_owner_panel.cmd` → `app/build/owner_panel/index.html` exists; run `serve-panel.mjs --no-tunnel` locally and load `http://localhost:5690` in the preview browser (sample build) → landing/owner shell renders. Commit `M9 T6: owner panel build, tunnel and URL scripts, deploy wiring, live check`.
+- [x] Steps: write each script; `node --check` each; run `build_owner_panel.cmd` → `app/build/owner_panel/index.html` exists; run `serve-panel.mjs --no-tunnel` locally and load `http://localhost:5690` in the preview browser (sample build) → landing/owner shell renders. Commit `M9 T6: owner panel build, tunnel and URL scripts, deploy wiring, live check`.
 
 ### Task 7: Review and walkthrough
-- [ ] Whole-branch review in two halves (backend: T1/T3/T4/T5/T6 scripts; app: T2) by fresh `code-reviewer` agents per `superpowers:requesting-code-review`; fix wave; re-review until clean.
-- [ ] Walkthrough in sample mode via preview `actra-owner-bot`: owner list → calendar → walk-in booking → block → booking details cancel → hours → prices → dashboard; landing page in uz/ru/kk/en; screenshots kept under `.superpowers/` (git-ignored).
-- [ ] Full suites: `npm test`, `flutter test`, `flutter analyze` → record numbers.
+- [x] Whole-branch review in two halves (backend: T1/T3/T4/T5/T6 scripts; app: T2) by fresh `code-reviewer` agents per `superpowers:requesting-code-review`; fix wave; re-review until clean.
+- [x] Walkthrough in sample mode via preview `actra-owner-bot`: owner list → calendar → walk-in booking → block → booking details cancel → hours → prices → dashboard; landing page in uz/ru/kk/en; screenshots kept under `.superpowers/` (git-ignored).
+- [x] Full suites: `npm test`, `flutter test`, `flutter analyze` → record numbers.
 
 ### Task 8: Go-live test (only on the founder's go)
 - [ ] Founder's yes to: install `cloudflared` (winget download), deploy (`node scripts/deploy.mjs migrations` then `node scripts/deploy.mjs functions` or the script's equivalent), changing the bot's commands/menu.
@@ -307,9 +307,37 @@ All changes are additive (new entry point, new edge functions, new migration wit
 ## Revisions
 - 2026-11-28: requirement drafted (approach A chosen by founder: reuse Flutter owner screens as a separate web build).
 - 2026-11-28: requirement approved by founder; non-owners get an Actra landing page (founder). Plan (sections 4–5) drafted.
+- 2026-11-28: plan approved, subagent-driven execution chosen (founder). Waves ran one at a time (SDD forbids parallel implementers). Final fix wave added migration 20261129110000_owner_reports_fix.sql (finish returns boolean, Monday-only week, cron `0 4-20 * * 1`).
 
 ## Result
-Delivered: · Checks run: · Gaps: · Follow-ups:
+**Delivered** on branch `owner-bot` (worktree `D:\actra\.worktrees\owner-bot`); not merged, not pushed, nothing deployed:
+- T1 `telegram-webapp-login`: initData HMAC check, 24 h max age, ≤ 60 s future skew, session only for owners (75296b5).
+- T2 mini app entry `app/lib/main_owner_bot.dart` + `app/lib/miniapp/`: Telegram bridge, boot, landing page, shared `ownerRoutes()`, BackButton (fec22e1, 38bca6b).
+- T3 migration 20261129100000_owner_reports.sql: report data from `owner_dashboard`, claim log, service RPCs, Monday job driven by `app.job_settings` (4600833).
+- T4 `owner-weekly-report`: uz/ru/kk/en texts, claim → send → finish (3fa91d6).
+- T5 bot `/panel`, bare `/start` offer for owners, per-chat menu button (9a7a761).
+- T6 `build_owner_panel.cmd` (Telegram script injected only into the panel build), `panel-url.mjs`, `serve-panel.mjs` (`--point-bot` gated), `deploy.mjs` wiring (`jobs` opt-in arming, `--disarm`), `e2e-owner-bot.mjs` (1ad5e59, 92018b1, 07a22e6).
+- Final fix wave after a two-half whole-branch review, re-review clean (5bfbdee, fab54e4, f093cd7, f20f377, 8acf80f, 5075587). It caught a real launch bug: go_router asserted on Telegram's slash-less `#tgWebAppData=…` fragment; fixed and tested.
+
+**Checks run by the lead, 2026-11-28:** `ACTRA_TEST_PG_PORT=54339 npm test` → 613 pass, 0 fail (baseline 534). `flutter test` → 874 pass (baseline 850). `flutter analyze` → no issues. `app\tool\build_owner_panel.cmd` → `app/build/owner_panel` built (main.dart.js 3,449,528 bytes; Telegram script present in the panel's index.html, absent from `app/web/index.html`). Sample-mode walkthrough at 400×800 (preview `actra-owner-bot`, port 5691): owner list → calendar → manual booking saved → slot blocked → dashboard → hours & prices → landing page.
+
+**Gaps (not verified):** nothing has run against the live project or inside a real Telegram client (A2 live, A9 live, A10 belong to T8). The uz/kk texts now use the app's vocabulary but no native speaker has read them. The Supabase/Telegram wiring in `supabase_deps.ts` is covered only by `e2e-owner-bot.mjs` (T8); the pg_cron/pg_net blocks cannot run in the test Postgres.
+
+**Known small leftovers (deferred):** the back arrow on the owners list does nothing in the mini app; the failure page falls back to the device language, not ru; regional language tags (en-US) fall to ru; a report claimed by the 20:00 UTC run that fails transiently is not retried that week; the "sent but not recorded" log line can be a false alarm; the Flutter path is hard-coded in `build_owner_panel.cmd`; % rounding is asymmetric at exact halves.
+
+**Follow-ups:** T8 go-live (below); move the panel to the VPS, run `panel-url.mjs` with the VPS address, and only then arm the reports; native-speaker check of the uz/kk texts.
+
+### T8 go-live sequence
+Each step needs the founder's go. Arming the reports and pointing the bot are separate gos. Run from `D:\actra\.worktrees\owner-bot\supabase` (or main after merge):
+1. `node scripts/deploy.mjs migrations`: the two new migrations (the job is installed but does nothing until armed).
+2. `node scripts/deploy.mjs functions`: generates OWNER_REPORT_SECRET, sets secrets, deploys functions; ends with "Monday reports are NOT armed".
+3. `node scripts/e2e-owner-bot.mjs`: must end "OWNER BOT END TO END: PASSED"; then `node scripts/e2e-owner.mjs`.
+4. `app\tool\build_owner_panel.cmd` (from `app`).
+5. `winget install Cloudflare.cloudflared`: a download, needs the founder's yes.
+6. `node scripts/serve-panel.mjs`: tunnel up, prints the URL, bot unchanged.
+7. Separate go: `node scripts/panel-url.mjs https://<printed>.trycloudflare.com/` points every owner's menu button and `/panel` at the tunnel.
+8. The founder makes their own account the owner of a test venue, sends `/panel` to @actraapp on their phone, and checks A10.
+9. Separate go, only once the address is stable (VPS): `node scripts/deploy.mjs jobs` arms the Monday reports (`jobs --disarm` undoes it). Before that, send a dry-run report for the founder only: `owner-weekly-report` with `{dry_run: true, only_owner}`.
 
 ## Handoff
-Requirement approved; plan (T0–T8) drafted, awaiting founder approval. Approach A (Flutter owner screens as a Telegram Mini App web build). Next: founder approves plan + picks execution method; then T0 worktree and waves per section 4. T8 (deploy, cloudflared install, bot changes) only on founder go.
+T0–T7 are built, reviewed (per task, then a two-half whole-branch review and a fix wave with a clean re-review) and verified locally on branch `owner-bot` in `D:\actra\.worktrees\owner-bot`. Not merged, not pushed, not deployed. Next action: founder go for T8, following the go-live sequence in Result; arming the reports and pointing the bot are separate gos. Backend tests must run with `ACTRA_TEST_PG_PORT=54339` (plain `npm test` silently runs nothing on this PC). SDD ledger with every ruling: `.superpowers/sdd/2026-11-28-actra-owner-mini-app-xl/progress.md` (git-ignored).
