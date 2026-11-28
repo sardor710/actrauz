@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { beforeEach, test } from 'node:test';
 import { handleWebAppLoginRequest } from './http.ts';
-import { INIT_DATA_MAX_AGE_SECONDS, verifyInitData, webAppLogin } from './webapp_login_core.ts';
+import { constantTimeEqual, INIT_DATA_MAX_AGE_SECONDS, verifyInitData, webAppLogin } from './webapp_login_core.ts';
 import type { WebAppDeps } from './webapp_login_core.ts';
 
 const BOT = '123456:TEST-bot-token';
@@ -59,6 +59,19 @@ test('verifyInitData rejects auth_date older than 86400 s', async () => {
   assert.equal(await verifyInitData(stale, BOT, NOW), null);
   const edge = sign(fresh(undefined, nowSeconds - 86400));
   assert.notEqual(await verifyInitData(edge, BOT, NOW), null);
+});
+
+test('verifyInitData rejects auth_date more than 60 s in the future', async () => {
+  assert.equal(await verifyInitData(sign(fresh(undefined, nowSeconds + 61)), BOT, NOW), null);
+  assert.equal(await verifyInitData(sign(fresh(undefined, nowSeconds + 86400)), BOT, NOW), null);
+  assert.notEqual(await verifyInitData(sign(fresh(undefined, nowSeconds + 60)), BOT, NOW), null, 'small clock skew is fine');
+});
+
+test('constantTimeEqual', () => {
+  assert.equal(constantTimeEqual('abc', 'abc'), true);
+  assert.equal(constantTimeEqual('abc', 'abd'), false);
+  assert.equal(constantTimeEqual('abc', 'abcd'), false);
+  assert.equal(constantTimeEqual('', ''), true);
 });
 
 test('verifyInitData rejects a payload signed with another bot token', async () => {

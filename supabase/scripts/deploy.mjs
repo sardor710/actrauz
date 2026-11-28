@@ -170,7 +170,7 @@ if (jobs) {
       { write: true },
     );
     console.log(`  owner_report_url = ${reportUrl}; owner_report_secret = the OWNER_REPORT_SECRET from .env`);
-    console.log('  ARMED: every linked owner gets a report each Monday (04:00-18:00 UTC). Undo: node scripts/deploy.mjs jobs --disarm');
+    console.log('  ARMED: every linked owner gets a report each Monday (04:00-20:00 UTC). Undo: node scripts/deploy.mjs jobs --disarm');
   }
 }
 

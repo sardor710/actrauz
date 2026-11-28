@@ -9,6 +9,7 @@ export interface ReportTexts {
   total: string;
   /** Change label when last week had nothing and this week did. */
   newWord: string;
+  /** The report's inline button (the menu button uses botTexts.panelButton). */
   button: string;
 }
 
@@ -19,23 +20,23 @@ export const reportTexts: Record<Language, ReportTexts> = {
     revenue: 'Tushum',
     total: 'Jami',
     newWord: 'yangi',
-    button: 'Maydon panelini ochish',
+    button: 'Maydon egasi panelini ochish',
   },
   ru: {
     title: 'Недельный отчёт',
     bookings: 'Брони',
     revenue: 'Выручка',
     total: 'Итого',
-    newWord: 'новое',
+    newWord: 'впервые',
     button: 'Открыть панель площадки',
   },
   kk: {
     title: 'Апталық есеп',
-    bookings: 'Брондар',
+    bookings: 'Брондаулар',
     revenue: 'Түсім',
     total: 'Барлығы',
     newWord: 'жаңа',
-    button: 'Алаң панелін ашу',
+    button: 'Нысан иесінің панелін ашу',
   },
   en: {
     title: 'Weekly report',

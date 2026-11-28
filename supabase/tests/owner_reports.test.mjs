@@ -55,7 +55,7 @@ const dashboard = (user, venue, from, to) =>
 const claim = (owner, weekStart = week) =>
   one(`select app.owner_report_claim($1, $2::date) as won`, [owner, weekStart]).then((r) => r.won);
 const finish = (owner, status, detail = null, weekStart = week) =>
-  pool.query(`select app.owner_report_finish($1, $2::date, $3, $4)`, [owner, weekStart, status, detail]);
+  one(`select app.owner_report_finish($1, $2::date, $3, $4) as moved`, [owner, weekStart, status, detail]).then((r) => r.moved);
 
 const book = async (courtId, starts) => {
   const held = await one(`select b.* from app.hold_slots($1, $2, $3::timestamp[], $4) b`, [ali, courtId, starts, now]);
@@ -182,6 +182,23 @@ test('claim is won once; a second claim the same week returns false; claim after
   assert.equal(await errorOf(finish(owner, 'bogus')), 'invalid_argument');
 });
 
+test('finish answers whether it moved a sending row', async () => {
+  const { owner } = await ownerWithVenue('Finisher');
+  assert.equal(await finish(owner, 'sent'), false, 'nothing claimed yet');
+  assert.equal(await claim(owner), true);
+  assert.equal(await finish(owner, 'sent'), true);
+  assert.equal(await finish(owner, 'sent'), false, 'already sent');
+  assert.equal(await finish(owner, 'failed', 'late'), false);
+});
+
+test('the report and the claim accept only a Monday', async () => {
+  const { owner } = await ownerWithVenue('Tuesday');
+  assert.equal(await errorOf(report('2026-11-24')), '22023');
+  assert.equal(await errorOf(claim(owner, '2026-11-29')), '22023');
+  assert.equal((await one(`select count(*)::int as n from app.owner_report_log where owner_id = $1`, [owner])).n, 0);
+  assert.ok(await reportFor(owner, '2026-11-30'));
+});
+
 test('two claims at the same time: exactly one wins', async () => {
   const { owner } = await ownerWithVenue('Racer');
   const results = await Promise.all(Array.from({ length: 6 }, () => claim(owner)));
@@ -273,7 +290,8 @@ test('service wrappers are not executable by authenticated', async () => {
     const listed = (await client.query(`select public.owner_weekly_report_service($1::date) as r`, [week])).rows[0].r;
     assert.ok(listed.some((o) => o.owner_id === owner));
     assert.equal((await client.query(`select public.owner_report_claim_service($1, $2::date) as w`, [owner, week])).rows[0].w, true);
-    await client.query(`select public.owner_report_finish_service($1, $2::date, 'sent', null)`, [owner, week]);
+    const finished = await client.query(`select public.owner_report_finish_service($1, $2::date, 'sent', null) as moved`, [owner, week]);
+    assert.equal(finished.rows[0].moved, true);
     await client.query('commit');
   } finally {
     client.release();

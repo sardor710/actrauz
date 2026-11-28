@@ -3,7 +3,8 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { changeLabel, formatOwnerReport, previousWeekStart, runOwnerReport } from './owner_report_core.ts';
+import { changeLabel, formatOwnerReport, previousWeekStart, reportPanelUrl, runOwnerReport } from './owner_report_core.ts';
+import { botTexts } from './bot_texts.ts';
 import type { ReportDeps, ReportOwner, ReportVenue } from './owner_report_core.ts';
 import { handleOwnerReportRequest } from './http.ts';
 
@@ -33,7 +34,7 @@ test('changeLabel', () => {
   assert.equal(changeLabel(120, 100, 'en'), '+20%');
   assert.equal(changeLabel(95, 100, 'en'), '−5%');
   assert.equal(changeLabel(5, 0, 'en'), 'new');
-  assert.equal(changeLabel(5, 0, 'ru'), 'новое');
+  assert.equal(changeLabel(5, 0, 'ru'), 'впервые');
   assert.equal(changeLabel(5, 0, 'uz'), 'yangi');
   assert.equal(changeLabel(5, 0, 'kk'), 'жаңа');
   assert.equal(changeLabel(0, 0, 'en'), '–');
@@ -61,6 +62,7 @@ test('formats one venue in each of uz/ru/kk/en', () => {
   assert.match(kk, /Апталық есеп/);
   assert.match(kk, /Орталық алаң/);
   assert.match(kk, /Түсім/);
+  assert.match(kk, /Брондаулар:/);
   assert.doesNotMatch(kk, /Барлығы/);
   const en = formatOwnerReport(o, week, 'en');
   assert.match(en, /Weekly report/);
@@ -135,7 +137,7 @@ beforeEach(() => {
       claimed.add(k);
       return true;
     },
-    finish: async (ownerId, weekStart, status, detail) => void finishes.push({ ownerId, weekStart, status, detail }),
+    finish: async (ownerId, weekStart, status, detail) => (finishes.push({ ownerId, weekStart, status, detail }), true),
     telegram: {
       sendReport: async (chatId, html, panelUrl, buttonText) => (sends.push({ chatId, html, panelUrl, buttonText }), sendResult),
       setMenuButton: async (chatId, text, url) => void menus.push({ chatId, text, url }),
@@ -147,7 +149,7 @@ beforeEach(() => {
 
 test('runOwnerReport sends once per owner and finishes as sent', async () => {
   const r = await runOwnerReport(deps, {});
-  assert.deepEqual([r.sent, r.failed, r.skipped], [2, 0, 0]);
+  assert.deepEqual(r, { sent: 2, sentUnconfirmed: 0, failed: 0, skipped: 0, retrying: 0 });
   assert.deepEqual(reportedWeeks, ['2026-11-23']);
   assert.equal(sends.length, 2);
   assert.equal(sends[0].chatId, 111);
@@ -162,7 +164,7 @@ test('second run sends nothing', async () => {
   await runOwnerReport(deps, {});
   sends.length = 0;
   const r = await runOwnerReport(deps, {});
-  assert.deepEqual([r.sent, r.failed, r.skipped], [0, 0, 2]);
+  assert.deepEqual([r.sent, r.failed, r.skipped, r.retrying], [0, 0, 2, 0]);
   assert.equal(sends.length, 0);
 });
 
@@ -175,10 +177,10 @@ test('permanent refusal finishes failed', async () => {
   assert.equal(menus.length, 0);
 });
 
-test('transient failure leaves it retryable', async () => {
+test('transient failure leaves it retryable and counts it as retrying', async () => {
   sendResult = { ok: false, permanent: false, detail: '502' };
   const r = await runOwnerReport(deps, {});
-  assert.deepEqual([r.sent, r.failed, r.skipped], [0, 0, 2]);
+  assert.deepEqual([r.sent, r.failed, r.skipped, r.retrying], [0, 0, 0, 2]);
   assert.equal(finishes.length, 0);
 });
 
@@ -189,7 +191,7 @@ test('a throwing send is transient and does not stop the other owners', async ()
     return { ok: true };
   };
   const r = await runOwnerReport(deps, {});
-  assert.deepEqual([r.sent, r.failed, r.skipped], [1, 0, 1]);
+  assert.deepEqual([r.sent, r.failed, r.skipped, r.retrying], [1, 0, 0, 1]);
   assert.deepEqual(finishes.map((f) => f.ownerId), ['o2']);
 });
 
@@ -215,12 +217,66 @@ test('explicit weekStart is used', async () => {
   assert.deepEqual(reportedWeeks, ['2026-11-16']);
 });
 
-test("sets the owner's menu button after a successful send", async () => {
+test("sets the owner's menu button after a successful send, labelled as the bot's /panel does", async () => {
   await runOwnerReport(deps, {});
   assert.deepEqual(menus, [
-    { chatId: 111, text: 'Открыть панель площадки', url: 'https://panel.example/owner' },
-    { chatId: 222, text: 'Open venue panel', url: 'https://panel.example/owner' },
+    { chatId: 111, text: botTexts.ru.panelButton, url: 'https://panel.example/owner' },
+    { chatId: 222, text: botTexts.en.panelButton, url: 'https://panel.example/owner' },
   ]);
+});
+
+test('finish throwing once after a send is retried: one send, counted sent', async () => {
+  owners = [owners[0]];
+  let calls = 0;
+  deps.finish = async (ownerId, weekStart, status) => {
+    calls++;
+    if (calls === 1) throw new Error('db hiccup');
+    finishes.push({ ownerId, weekStart, status });
+    return true;
+  };
+  const r = await runOwnerReport(deps, {});
+  assert.equal(sends.length, 1);
+  assert.equal(calls, 2);
+  assert.deepEqual(r, { sent: 1, sentUnconfirmed: 0, failed: 0, skipped: 0, retrying: 0 });
+  assert.deepEqual(finishes.map((f) => f.status), ['sent']);
+});
+
+test('finish answering false is retried too', async () => {
+  owners = [owners[0]];
+  const answers = [false, true];
+  deps.finish = async () => answers.shift()!;
+  const r = await runOwnerReport(deps, {});
+  assert.equal(r.sent, 1);
+  assert.equal(answers.length, 0);
+});
+
+test('finish failing twice after a send: sentUnconfirmed, and a refused claim sends nothing', async () => {
+  owners = [owners[0]];
+  let calls = 0;
+  deps.finish = async () => {
+    calls++;
+    if (calls === 1) throw new Error('db down');
+    return false;
+  };
+  const r = await runOwnerReport(deps, {});
+  assert.equal(calls, 2);
+  assert.equal(sends.length, 1);
+  assert.deepEqual(r, { sent: 0, sentUnconfirmed: 1, failed: 0, skipped: 0, retrying: 0 });
+  assert.equal(menus.length, 1, 'the message went out: the menu button still follows');
+
+  // The claim from the first run is still held: the next run sends nothing.
+  const again = await runOwnerReport(deps, {});
+  assert.equal(sends.length, 1);
+  assert.deepEqual(again, { sent: 0, sentUnconfirmed: 0, failed: 0, skipped: 1, retrying: 0 });
+});
+
+test('reportPanelUrl keeps only an https address', () => {
+  assert.equal(reportPanelUrl('https://panel.example/owner'), 'https://panel.example/owner');
+  assert.equal(reportPanelUrl(' https://panel.example/ '), 'https://panel.example/');
+  assert.equal(reportPanelUrl('http://panel.example/owner'), '');
+  assert.equal(reportPanelUrl('panel.example'), '');
+  assert.equal(reportPanelUrl(''), '');
+  assert.equal(reportPanelUrl(undefined), '');
 });
 
 test('a failing menu button does not undo a sent report', async () => {
@@ -255,7 +311,7 @@ test('http: wrong or missing secret -> 401, unset secret -> 401', async () => {
 test('http: right secret runs the job and answers the counts', async () => {
   const res = await handleOwnerReportRequest(() => deps, 's3', post({ 'x-actra-cron-secret': 's3' }));
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { sent: 2, failed: 0, skipped: 0 });
+  assert.deepEqual(await res.json(), { sent: 2, sentUnconfirmed: 0, failed: 0, skipped: 0, retrying: 0 });
 });
 
 test('http: body options reach the job; non-POST is 405', async () => {
@@ -265,4 +321,20 @@ test('http: body options reach the job; non-POST is 405', async () => {
   assert.deepEqual(reportedWeeks, ['2026-11-16']);
   const get = await handleOwnerReportRequest(() => deps, 's3', new Request('https://x', { method: 'GET' }));
   assert.equal(get.status, 405);
+});
+
+test('http: week_start must be a real date and a Monday, else 400 and nothing runs', async () => {
+  for (const bad of ['2026-11-24', '2026-11-29', '2026-02-30', '2026-13-02', '2026-1-5', 'monday', 20261123, '']) {
+    const res = await handleOwnerReportRequest(() => deps, 's3', post({ 'x-actra-cron-secret': 's3' }, { week_start: bad }));
+    assert.equal(res.status, 400, String(bad));
+    assert.deepEqual(await res.json(), { error: 'bad_week_start' });
+  }
+  assert.deepEqual(reportedWeeks, []);
+  assert.equal(sends.length, 0);
+  // The secret is checked first.
+  assert.equal((await handleOwnerReportRequest(() => deps, 's3', post({}, { week_start: '2026-11-24' }))).status, 401);
+  // A Monday passes; null or absent means the previous week.
+  assert.equal((await handleOwnerReportRequest(() => deps, 's3', post({ 'x-actra-cron-secret': 's3' }, { week_start: '2026-11-30', dry_run: true }))).status, 200);
+  assert.equal((await handleOwnerReportRequest(() => deps, 's3', post({ 'x-actra-cron-secret': 's3' }, { week_start: null, dry_run: true }))).status, 200);
+  assert.deepEqual(reportedWeeks, ['2026-11-30', '2026-11-23']);
 });

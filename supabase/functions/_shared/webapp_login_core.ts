@@ -10,6 +10,8 @@ import { pickLanguage } from './bot_texts.ts';
 import type { Language } from './bot_texts.ts';
 
 export const INIT_DATA_MAX_AGE_SECONDS = 86400;
+/** Clock skew tolerated for an auth_date in the future. */
+export const INIT_DATA_MAX_FUTURE_SECONDS = 60;
 
 export type InitDataUser = { id: number; language_code?: string; first_name?: string };
 
@@ -23,14 +25,17 @@ async function hmac(key: Uint8Array, message: string): Promise<Uint8Array> {
 const toHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** Compares without stopping at the first differing character. */
-function constantTimeEqual(a: string, b: string): boolean {
+export function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
 
-/** null when the hash is missing/wrong, auth_date is missing or older than max age, or user is absent. */
+/**
+ * null when the hash is missing/wrong, auth_date is missing, older than max
+ * age or more than a minute in the future, or user is absent.
+ */
 export async function verifyInitData(initData: string, botToken: string, now: Date): Promise<InitDataUser | null> {
   const params = new URLSearchParams(initData);
   const hash = params.get('hash');
@@ -48,7 +53,7 @@ export async function verifyInitData(initData: string, botToken: string, now: Da
   const authDate = Number(params.get('auth_date'));
   if (!params.get('auth_date') || !Number.isFinite(authDate)) return null;
   const age = Math.floor(now.getTime() / 1000) - authDate;
-  if (age > INIT_DATA_MAX_AGE_SECONDS) return null;
+  if (age > INIT_DATA_MAX_AGE_SECONDS || age < -INIT_DATA_MAX_FUTURE_SECONDS) return null;
 
   const rawUser = params.get('user');
   if (!rawUser) return null;

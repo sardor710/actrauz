@@ -7,7 +7,7 @@ import { claimLogin, handleUpdate, startLogin } from './login_core.ts';
 import type { Deps, TelegramUpdate } from './login_core.ts';
 import { runOwnerReport } from './owner_report_core.ts';
 import type { ReportDeps } from './owner_report_core.ts';
-import { webAppLogin } from './webapp_login_core.ts';
+import { constantTimeEqual, webAppLogin } from './webapp_login_core.ts';
 import type { WebAppDeps } from './webapp_login_core.ts';
 
 // The web build of the app calls telegram-login and delete-account from a browser.
@@ -117,6 +117,13 @@ export async function handleWebhookRequest(deps: () => Deps, secret: string, req
   return new Response('ok');
 }
 
+/** 'YYYY-MM-DD' naming a real calendar day that is a Monday. */
+function isMonday(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value && day.getUTCDay() === 1;
+}
+
 /**
  * The Monday job (pg_cron via pg_net). POST with x-actra-cron-secret equal to
  * the function secret; body {week_start?, only_owner?, dry_run?}. A dry run
@@ -124,7 +131,9 @@ export async function handleWebhookRequest(deps: () => Deps, secret: string, req
  */
 export async function handleOwnerReportRequest(deps: () => ReportDeps, secret: string, req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-  if (!secret || req.headers.get('x-actra-cron-secret') !== secret) return json({ error: 'unauthorized' }, 401);
+  if (!secret || !constantTimeEqual(req.headers.get('x-actra-cron-secret') ?? '', secret)) {
+    return json({ error: 'unauthorized' }, 401);
+  }
 
   let body: Record<string, unknown> = {};
   try {
@@ -134,8 +143,14 @@ export async function handleOwnerReportRequest(deps: () => ReportDeps, secret: s
     // An empty body is the normal cron call.
   }
 
+  // A week_start, when given, must be a real date and a Monday.
+  let weekStart: string | undefined;
+  if (body.week_start !== undefined && body.week_start !== null) {
+    if (!isMonday(body.week_start)) return json({ error: 'bad_week_start' }, 400);
+    weekStart = body.week_start;
+  }
+
   try {
-    const weekStart = typeof body.week_start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.week_start) ? body.week_start : undefined;
     return json(
       await runOwnerReport(deps(), {
         weekStart,

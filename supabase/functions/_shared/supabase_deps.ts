@@ -11,6 +11,7 @@ import { closedAuthUser } from './delete_account_core.ts';
 import type { DeleteDeps } from './delete_account_core.ts';
 import type { Language } from './bot_texts.ts';
 import type { WebAppDeps } from './webapp_login_core.ts';
+import { reportPanelUrl } from './owner_report_core.ts';
 import type { ReportDeps, ReportOwner, SendResult } from './owner_report_core.ts';
 
 const env = (name: string): string => {
@@ -102,8 +103,15 @@ export function makeWebAppDeps(): WebAppDeps {
   };
 }
 
-/** setChatMenuButton: a Mini App button for one chat. Throws when Telegram refuses. */
-const setMenuButton = (botToken: string) => async (chatId: number, text: string, url: string) => {
+/** The owner panel's address (OWNER_PANEL_URL); empty when unset. */
+const ownerPanelUrl = () => Deno.env.get('OWNER_PANEL_URL') ?? '';
+
+/**
+ * setChatMenuButton: a Mini App button for one chat, used by the bot's /panel
+ * and the weekly report alike (callers pass botTexts[language].panelButton).
+ * Throws when Telegram refuses.
+ */
+const setChatMenuButton = (botToken: string) => async (chatId: number, text: string, url: string) => {
   const res = await fetch(`https://api.telegram.org/bot${botToken}/setChatMenuButton`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -201,7 +209,7 @@ export function makeDeps(): Deps {
         });
         if (!res.ok) throw new Error(`Telegram sendMessage failed: ${res.status} ${await res.text()}`);
       },
-      setMenuButton: setMenuButton(botToken),
+      setMenuButton: setChatMenuButton(botToken),
     },
     // The owner rule lives in findByTelegram + ownsVenue only.
     owners: {
@@ -211,7 +219,7 @@ export function makeDeps(): Deps {
       },
     },
     // Empty: no /panel button and no owner menu button.
-    panelUrl: Deno.env.get('OWNER_PANEL_URL') ?? '',
+    panelUrl: ownerPanelUrl(),
   };
 }
 
@@ -252,9 +260,9 @@ export function makeReportDeps(): ReportDeps {
     claim: async (ownerId, weekStart) =>
       must(await admin.rpc('owner_report_claim_service', { p_owner: ownerId, p_week_start: weekStart })) === true,
     finish: async (ownerId, weekStart, status, detail) =>
-      void must(
+      must(
         await admin.rpc('owner_report_finish_service', { p_owner: ownerId, p_week_start: weekStart, p_status: status, p_detail: detail ?? null }),
-      ),
+      ) === true,
     telegram: {
       sendReport: (chatId, html, panelUrl, buttonText) =>
         call('sendMessage', {
@@ -264,13 +272,11 @@ export function makeReportDeps(): ReportDeps {
           link_preview_options: { is_disabled: true },
           reply_markup: panelUrl ? { inline_keyboard: [[{ text: buttonText, web_app: { url: panelUrl } }]] } : undefined,
         }),
-      setMenuButton: async (chatId, text, url) => {
-        const r = await call('setChatMenuButton', { chat_id: chatId, menu_button: { type: 'web_app', text, web_app: { url } } });
-        if (!r.ok) throw new Error(`Telegram setChatMenuButton failed: ${r.detail}`);
-      },
+      setMenuButton: setChatMenuButton(botToken),
     },
-    // Empty: the report is still sent, without the button or the menu button.
-    panelUrl: Deno.env.get('OWNER_PANEL_URL') ?? '',
+    // Empty or not https: the report is still sent, without the button or the
+    // menu button (one log line, reportPanelUrl).
+    panelUrl: reportPanelUrl(ownerPanelUrl()),
     now: () => new Date(),
   };
 }

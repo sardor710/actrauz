@@ -2,7 +2,7 @@
 // venue), free of any runtime: the database and Telegram arrive through
 // `ReportDeps`, so this runs in the edge function and under `node --test`.
 
-import { pickLanguage } from './bot_texts.ts';
+import { botTexts, pickLanguage } from './bot_texts.ts';
 import type { Language } from './bot_texts.ts';
 import { reportTexts } from './owner_report_texts.ts';
 
@@ -32,14 +32,30 @@ export interface ReportDeps {
   report(weekStart: string): Promise<ReportOwner[]>;
   /** True when this caller won the right to send this owner's report. */
   claim(ownerId: string, weekStart: string): Promise<boolean>;
-  finish(ownerId: string, weekStart: string, status: 'sent' | 'failed', detail?: string): Promise<void>;
+  /** True when a 'sending' row moved to the given status. */
+  finish(ownerId: string, weekStart: string, status: 'sent' | 'failed', detail?: string): Promise<boolean>;
   telegram: {
     /** An empty panelUrl means: no button. */
     sendReport(chatId: number, html: string, panelUrl: string, buttonText: string): Promise<SendResult>;
     setMenuButton(chatId: number, text: string, url: string): Promise<void>;
   };
+  /** The owner panel's https address, or empty (see reportPanelUrl). */
   panelUrl: string;
   now(): Date;
+}
+
+/**
+ * The panel address the report may link to: Telegram opens Mini Apps over
+ * https only, so anything else (or nothing) means no button and no menu button.
+ */
+export function reportPanelUrl(raw: string | undefined): string {
+  const url = (raw ?? '').trim();
+  if (!url) return '';
+  if (!url.toLowerCase().startsWith('https://')) {
+    console.error('owner report: OWNER_PANEL_URL is not https; sending reports without the panel button');
+    return '';
+  }
+  return url;
 }
 
 const THIN_SPACE = ' ';
@@ -131,10 +147,30 @@ export interface ReportOptions {
 
 export interface ReportResult {
   sent: number;
+  /**
+   * Sent, but the log could not record it (finish failed twice). Logged
+   * loudly: the row stays 'sending' and needs marking by hand.
+   */
+  sentUnconfirmed: number;
   failed: number;
-  /** Not sent this run: already claimed elsewhere, or a transient failure to retry later. */
+  /** Not sent: already claimed by another run, or already done this week. */
   skipped: number;
+  /** Not sent: a transient failure; a later run retries once the claim is stale. */
+  retrying: number;
   previews?: string[];
+}
+
+/** Records a delivered report, trying twice; false when neither attempt moved the row. */
+async function confirmSent(deps: ReportDeps, ownerId: string, weekStart: string): Promise<boolean> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      if (await deps.finish(ownerId, weekStart, 'sent')) return true;
+      console.error(`owner report: finish('sent') moved no row (attempt ${attempt}):`, ownerId);
+    } catch (e) {
+      console.error(`owner report: finish('sent') failed (attempt ${attempt}):`, ownerId, e);
+    }
+  }
+  return false;
 }
 
 export async function runOwnerReport(deps: ReportDeps, opts: ReportOptions): Promise<ReportResult> {
@@ -146,10 +182,11 @@ export async function runOwnerReport(deps: ReportDeps, opts: ReportOptions): Pro
   const languageOf = (o: ReportOwner) => pickLanguage(o.language);
 
   if (opts.dryRun) {
-    return { sent: 0, failed: 0, skipped: 0, previews: owners.map((o) => formatOwnerReport(o, weekStart, languageOf(o))) };
+    const previews = owners.map((o) => formatOwnerReport(o, weekStart, languageOf(o)));
+    return { sent: 0, sentUnconfirmed: 0, failed: 0, skipped: 0, retrying: 0, previews };
   }
 
-  const result: ReportResult = { sent: 0, failed: 0, skipped: 0 };
+  const result: ReportResult = { sent: 0, sentUnconfirmed: 0, failed: 0, skipped: 0, retrying: 0 };
   for (const o of owners) {
     try {
       if (!(await deps.claim(o.owner_id, weekStart))) {
@@ -157,12 +194,11 @@ export async function runOwnerReport(deps: ReportDeps, opts: ReportOptions): Pro
         continue;
       }
       const language = languageOf(o);
-      const buttonText = reportTexts[language].button;
       const sent = await deps.telegram.sendReport(
         o.telegram_user_id,
         formatOwnerReport(o, weekStart, language),
         deps.panelUrl,
-        buttonText,
+        reportTexts[language].button,
       );
       if (!sent.ok) {
         if (sent.permanent) {
@@ -171,22 +207,35 @@ export async function runOwnerReport(deps: ReportDeps, opts: ReportOptions): Pro
         } else {
           // Stays 'sending'; a later run reclaims it after the stale window.
           console.error('owner report transient failure:', o.owner_id, sent.detail);
-          result.skipped++;
+          result.retrying++;
         }
         continue;
       }
-      await deps.finish(o.owner_id, weekStart, 'sent');
-      result.sent++;
+      // Delivered: from here on nothing may lead to a second message. The claim
+      // stays 'sending' if this fails, and the next runs would reclaim it after
+      // 30 minutes, so say so loudly.
+      if (await confirmSent(deps, o.owner_id, weekStart)) {
+        result.sent++;
+      } else {
+        console.error(
+          'OWNER REPORT SENT BUT NOT RECORDED: the log row stays sending and a run after 30 minutes may send it again;' +
+            ' mark it sent by hand:',
+          o.owner_id,
+          weekStart,
+        );
+        result.sentUnconfirmed++;
+      }
       if (deps.panelUrl) {
+        // The same label as the bot's /panel menu button (login_core.ts).
         try {
-          await deps.telegram.setMenuButton(o.telegram_user_id, buttonText, deps.panelUrl);
+          await deps.telegram.setMenuButton(o.telegram_user_id, botTexts[language].panelButton, deps.panelUrl);
         } catch (e) {
           console.error('owner report menu button failed:', o.owner_id, e);
         }
       }
     } catch (e) {
       console.error('owner report failed:', o.owner_id, e);
-      result.skipped++;
+      result.retrying++;
     }
   }
   return result;
