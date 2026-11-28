@@ -947,5 +947,12 @@
   "withdrawEntry": "{name}ni chiqarish",
   "withdrawConfirmTitle": "Arizani setkadan chiqarasizmi?",
   "withdrawConfirmText": "Oʻynalmagan oʻyinlari raqiblarga texnik gʻalaba boʻladi, oʻynalganlari hisobini saqlaydi. Oʻyinchilarga xabar beriladi.",
-  "withdrawAction": "Chiqarish"
+  "withdrawAction": "Chiqarish",
+  "miniLandingTitle": "Actra — sizning sport hamjamiyatingiz",
+  "miniLandingPitch": "Toshkent, Olmaota va Astanada kort va maydonlarni band qiling, oʻyinlarga qoʻshiling, sheriklar toping va turnirlarga yoziling.",
+  "miniLandingSoon": "Actra ilovasi tez orada chiqadi.",
+  "miniLandingOwners": "Maydon egalari oʻz maydonini shu yerning oʻzida boshqaradi. Maydoningizni ulash uchun Actraga yozing.",
+  "miniSigningIn": "Kirilmoqda…",
+  "miniSignInFailed": "Kirib boʻlmadi. Qayta urinib koʻring yoki mini ilovani yopib, qaytadan oching.",
+  "ownerPanelDefaultName": "Maydon egasi"
 }

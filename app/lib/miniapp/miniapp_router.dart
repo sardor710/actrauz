@@ -1,0 +1,73 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/owner/owner_routes.dart';
+import 'boot_screen.dart';
+import 'landing_screen.dart';
+import 'telegram_bridge.dart';
+
+/// Where the mini app starts; on the web the browser's location wins. Tests
+/// override it to open a deep link.
+final miniAppInitialLocationProvider = Provider<String>((ref) => '/');
+
+/// Set by the boot screen once this launch signed in a venue owner. Only then
+/// do the owner screens open: a session left from an earlier launch does not
+/// count, since the person may no longer manage a venue.
+final miniAppOwnerReadyProvider = StateProvider<bool>((ref) => false);
+
+/// Where a location goes: the owner screens wait for this launch's sign-in
+/// (remembering the one asked for in `next`), and anything that is not an
+/// owner screen, such as the launch parameters Telegram puts in the URL
+/// fragment, starts at sign-in. Only an owner path is kept, never anything
+/// else from the location.
+String? miniAppRedirect(Uri location, {required bool ownerReady}) {
+  final path = location.path;
+  // The owner screens' back buttons fall back to the app's home.
+  if (path == '/home') return '/owner';
+  if (path == '/' || path == '/landing') return null;
+  final isOwner = path == '/owner' || path.startsWith('/owner/');
+  if (!isOwner) return ownerReady ? '/owner' : '/';
+  if (!ownerReady) return Uri(path: '/', queryParameters: {'next': path}).toString();
+  return null;
+}
+
+/// Sign-in (`/`), the landing page and the owner screens, nothing else.
+/// Telegram's back button shows whenever there is a screen to go back to.
+final miniAppRouterProvider = Provider<GoRouter>((ref) {
+  final bridge = ref.watch(telegramBridgeProvider);
+  bool ownerReady() => ref.read(miniAppOwnerReadyProvider);
+
+  final router = GoRouter(
+    initialLocation: ref.watch(miniAppInitialLocationProvider),
+    redirect: (context, state) => miniAppRedirect(state.uri, ownerReady: ownerReady()),
+    // An owner link to a screen that does not exist. The location is never
+    // shown: it may carry Telegram's launch data.
+    onException: (context, state, router) => router.go(ownerReady() ? '/owner' : '/'),
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => BootScreen(next: state.uri.queryParameters['next'])),
+      GoRoute(
+        path: '/landing',
+        builder: (context, state) => LandingScreen(failed: state.uri.queryParameters['failed'] == '1'),
+      ),
+      ...ownerRoutes(),
+    ],
+  );
+
+  // After the frame: whether there is a screen to go back to is known once the
+  // navigator has rebuilt for the new location.
+  var disposed = false;
+  void syncBackButton() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!disposed) bridge.setBackButtonVisible(router.canPop());
+  });
+  router.routerDelegate.addListener(syncBackButton);
+  bridge.onBackButton(() {
+    if (router.canPop()) router.pop();
+  });
+  ref.onDispose(() {
+    disposed = true;
+    router.routerDelegate.removeListener(syncBackButton);
+    router.dispose();
+  });
+  return router;
+});

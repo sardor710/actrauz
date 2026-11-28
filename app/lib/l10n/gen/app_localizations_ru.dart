@@ -3350,4 +3350,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get withdrawAction => 'Снять';
+
+  @override
+  String get miniLandingTitle => 'Actra — ваше спортивное сообщество';
+
+  @override
+  String get miniLandingPitch =>
+      'Бронируйте корты и поля, присоединяйтесь к играм, находите партнёров и записывайтесь на турниры в Ташкенте, Алматы и Астане.';
+
+  @override
+  String get miniLandingSoon => 'Приложение Actra скоро появится.';
+
+  @override
+  String get miniLandingOwners =>
+      'Владельцы площадок управляют своей площадкой прямо здесь. Чтобы подключить площадку, напишите Actra.';
+
+  @override
+  String get miniSigningIn => 'Входим…';
+
+  @override
+  String get miniSignInFailed =>
+      'Не удалось войти. Попробуйте ещё раз или закройте и снова откройте мини-приложение.';
+
+  @override
+  String get ownerPanelDefaultName => 'Владелец площадки';
 }

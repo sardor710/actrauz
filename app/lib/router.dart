@@ -26,10 +26,7 @@ import 'features/inbox/inbox_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/organizer/manager_screen.dart';
 import 'features/organizer/organized_tournaments_screen.dart';
-import 'features/owner/owner_calendar_screen.dart';
-import 'features/owner/owner_dashboard_screen.dart';
-import 'features/owner/owner_settings_screen.dart';
-import 'features/owner/owner_venues_screen.dart';
+import 'features/owner/owner_routes.dart';
 import 'features/profile/my_sports_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/profile/settings_screen.dart';
@@ -96,26 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => LeaderboardScreen(sportId: state.pathParameters['sportId']!),
       ),
       // Venue owners and admins only; the screens show nothing to anyone else.
-      GoRoute(
-        path: '/owner',
-        builder: (context, state) => const OwnerVenuesScreen(),
-        routes: [
-          GoRoute(
-            path: ':venueId',
-            builder: (context, state) => OwnerCalendarScreen(venueId: state.pathParameters['venueId']!),
-            routes: [
-              GoRoute(
-                path: 'settings',
-                builder: (context, state) => OwnerSettingsScreen(venueId: state.pathParameters['venueId']!),
-              ),
-              GoRoute(
-                path: 'dashboard',
-                builder: (context, state) => OwnerDashboardScreen(venueId: state.pathParameters['venueId']!),
-              ),
-            ],
-          ),
-        ],
-      ),
+      ...ownerRoutes(),
       // Actra admins only; the screens show a locked state to anyone else.
       GoRoute(
         path: '/admin',

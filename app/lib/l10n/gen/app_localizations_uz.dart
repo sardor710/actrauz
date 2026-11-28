@@ -3310,4 +3310,28 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get withdrawAction => 'Chiqarish';
+
+  @override
+  String get miniLandingTitle => 'Actra — sizning sport hamjamiyatingiz';
+
+  @override
+  String get miniLandingPitch =>
+      'Toshkent, Olmaota va Astanada kort va maydonlarni band qiling, oʻyinlarga qoʻshiling, sheriklar toping va turnirlarga yoziling.';
+
+  @override
+  String get miniLandingSoon => 'Actra ilovasi tez orada chiqadi.';
+
+  @override
+  String get miniLandingOwners =>
+      'Maydon egalari oʻz maydonini shu yerning oʻzida boshqaradi. Maydoningizni ulash uchun Actraga yozing.';
+
+  @override
+  String get miniSigningIn => 'Kirilmoqda…';
+
+  @override
+  String get miniSignInFailed =>
+      'Kirib boʻlmadi. Qayta urinib koʻring yoki mini ilovani yopib, qaytadan oching.';
+
+  @override
+  String get ownerPanelDefaultName => 'Maydon egasi';
 }
