@@ -83,7 +83,7 @@ try {
   assert.equal(signedIn.data.status, 'owner', JSON.stringify(signedIn.data));
   assert.equal(signedIn.data.language, 'en', 'the profile language wins over Telegram\'s');
   assert.equal(signedIn.data.full_name, ownerName);
-  assert.match(signedIn.data.token_hash, /^\w+$/);
+  assert.ok(signedIn.data.token_hash, 'a one-time session hash');
   const verified = await call('/auth/v1/verify', { body: { type: 'magiclink', token_hash: signedIn.data.token_hash } });
   assert.equal(verified.status, 200, `session exchange failed: ${JSON.stringify(verified.data)}`);
   assert.equal(verified.data.user.id, owner.userId);

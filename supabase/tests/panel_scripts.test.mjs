@@ -106,8 +106,11 @@ function stubDeps({ owners = [], readOnly = false, refuseChats = [] } = {}) {
       telegram: async (method, body) => {
         calls.push(['telegram', method, body]);
         if (readOnly) throw new Error(`Telegram call in a dry run: ${method}`);
-        if (method === 'getMyCommands') return body.language_code === 'ru' ? [{ command: 'start', description: 'Старт' }] : [];
-        if (method === 'setChatMenuButton' && refuseChats.includes(body.chat_id)) throw new Error('Telegram setChatMenuButton failed: Forbidden: bot was blocked by the user');
+        if (method === 'getMyCommands') {
+          if (body.language_code === 'ru') return [{ command: 'start', description: 'Старт' }, { command: 'panel', description: 'old' }];
+          return body.language_code ? [] : [{ command: 'start', description: 'Start' }];
+        }
+        if (method === 'setChatMenuButton' && refuseChats.includes(String(body.chat_id))) throw new Error('Telegram setChatMenuButton failed: Forbidden: bot was blocked by the user');
         return true;
       },
       owners: async () => {
@@ -156,15 +159,22 @@ test('applyPanelUrl saves, sets the secret, merges /panel per language and re-se
 
   const sets = calls.filter((c) => c[1] === 'setMyCommands').map((c) => c[2]);
   assert.equal(sets.length, COMMAND_LANGUAGES.length);
-  assert.deepEqual(sets.find((b) => !('language_code' in b)).commands, [{ command: 'panel', description: botTexts.ru.panelCommand }]);
+  assert.deepEqual(sets.find((b) => !('language_code' in b)).commands, [
+    { command: 'start', description: 'Start' },
+    { command: 'panel', description: botTexts.ru.panelCommand },
+  ]);
   assert.deepEqual(sets.find((b) => b.language_code === 'ru').commands, [
     { command: 'start', description: 'Старт' },
     { command: 'panel', description: botTexts.ru.panelCommand },
   ]);
-  assert.equal(sets.find((b) => b.language_code === 'uz').commands[0].description, botTexts.uz.panelCommand);
+  // uz has no list of its own: it starts from the default one, which it would otherwise hide.
+  assert.deepEqual(sets.find((b) => b.language_code === 'uz').commands, [
+    { command: 'start', description: 'Start' },
+    { command: 'panel', description: botTexts.uz.panelCommand },
+  ]);
 
   const buttons = calls.filter((c) => c[1] === 'setChatMenuButton').map((c) => c[2]);
-  assert.deepEqual(buttons.map((b) => b.chat_id), ['111', '222', '333']);
+  assert.deepEqual(buttons.map((b) => b.chat_id), [111, 222, 333]);
   assert.deepEqual(buttons[0].menu_button, { type: 'web_app', text: botTexts.kk.panelButton, web_app: { url } });
   assert.equal(buttons[1].menu_button.text, botTexts.ru.panelButton, 'no profile language: Russian');
   assert.equal(buttons[2].menu_button.text, botTexts.en.panelButton);

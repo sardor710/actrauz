@@ -103,16 +103,20 @@ export async function applyPanelUrl(deps, input, { dryRun = false, skipOwners = 
     log('Set the OWNER_PANEL_URL function secret');
   }
 
+  // setMyCommands replaces the whole list, so keep what is already there. A
+  // language's own list replaces the default one for its users, so a
+  // language with no list yet starts from the default list.
+  const defaultCommands = dryRun ? [] : ((await deps.telegram('getMyCommands', {})) ?? []);
   for (const code of COMMAND_LANGUAGES) {
     const panel = panelCommandFor(code);
     const where = code ? `language ${code}` : 'default';
     const scope = code ? { language_code: code } : {};
     if (dryRun) log(`Would add /panel to the bot's commands (${where}): "${panel.description}"`);
     else {
-      // setMyCommands replaces the whole list, so keep what is already there.
-      const existing = await deps.telegram('getMyCommands', scope);
-      await deps.telegram('setMyCommands', { ...scope, commands: mergeCommands(existing, panel) });
-      log(`Commands (${where}): ${mergeCommands(existing, panel).map((c) => `/${c.command}`).join(' ')}`);
+      const own = code ? ((await deps.telegram('getMyCommands', scope)) ?? []) : defaultCommands;
+      const commands = mergeCommands(own.length ? own : defaultCommands, panel);
+      await deps.telegram('setMyCommands', { ...scope, commands });
+      log(`Commands (${where}): ${commands.map((c) => `/${c.command}`).join(' ')}`);
     }
     summary.commands++;
   }
@@ -129,7 +133,8 @@ export async function applyPanelUrl(deps, input, { dryRun = false, skipOwners = 
   }
   for (const owner of owners) {
     try {
-      await deps.telegram('setChatMenuButton', { chat_id: owner.telegram_user_id, menu_button: menuButtonFor(url, owner.language) });
+      // Telegram ids fit in a double (< 2^53); the SQL returns them as text.
+      await deps.telegram('setChatMenuButton', { chat_id: Number(owner.telegram_user_id), menu_button: menuButtonFor(url, owner.language) });
       summary.buttonsSet++;
     } catch (e) {
       // A chat that blocked the bot or never started it: log it and go on.
