@@ -36,7 +36,7 @@ if (options.error) {
 const { port, tunnel, pointBot } = options;
 
 if (!existsSync(path.join(buildDir, 'index.html'))) {
-  console.error(`No build at ${buildDir}.\nRun app\tool\build_owner_panel.cmd first.`);
+  console.error(`No build at ${buildDir}.\nRun app\\tool\\build_owner_panel.cmd first.`);
   process.exit(1);
 }
 
