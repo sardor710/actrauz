@@ -229,6 +229,22 @@ test('the panel server serves files with the right types, falls back to index.ht
   assert.equal((await get('/..%5cactra-panel-outside.txt')).status, 404);
   assert.equal((await get('/%E0%A4%A')).status, 400);
   assert.equal((await get('/', { method: 'POST' })).status, 405);
+
+  // gzip for text assets when asked; plain bytes with a length otherwise.
+  const zipped = await fetch(`${base}/main.dart.js`, { headers: { 'accept-encoding': 'gzip' } });
+  assert.equal(zipped.headers.get('content-encoding'), 'gzip');
+  assert.equal(await zipped.text(), 'console.log(1)', 'fetch unzips it back to the file');
+  const plain = await fetch(`${base}/main.dart.js`, { headers: { 'accept-encoding': 'identity' } });
+  assert.equal(plain.headers.get('content-encoding'), null);
+  assert.equal(plain.headers.get('content-length'), '14');
+  await plain.text();
+
+  // A repeat open revalidates with the ETag and gets a 304 with no body.
+  const etag = zipped.headers.get('etag');
+  assert.ok(etag);
+  const again = await fetch(`${base}/main.dart.js`, { headers: { 'if-none-match': etag } });
+  assert.equal(again.status, 304);
+  assert.equal(await again.text(), '');
 });
 
 // ---------------------------------------------------------------------------

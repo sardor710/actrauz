@@ -339,5 +339,14 @@ Each step needs the founder's go. Arming the reports and pointing the bot are se
 8. The founder makes their own account the owner of a test venue, sends `/panel` to @actraapp on their phone, and checks A10.
 9. Separate go, only once the address is stable (VPS): `node scripts/deploy.mjs jobs` arms the Monday reports (`jobs --disarm` undoes it). Before that, send a dry-run report for the founder only: `owner-weekly-report` with `{dry_run: true, only_owner}`.
 
+### T8 progress (2026-11-28, founder's go "Yes, deploy and test")
+- [x] Step 1 `deploy.mjs migrations`: applied 20261129100000_owner_reports.sql and 20261129110000_owner_reports_fix.sql.
+- [x] Step 2 `deploy.mjs functions`: five functions deployed (incl. telegram-webapp-login, owner-weekly-report); printed "Monday reports are NOT armed".
+- [x] Step 3 `e2e-owner-bot.mjs` → "OWNER BOT END TO END: PASSED", 0 leftovers; `e2e-owner.mjs` → "OWNER AND ADMIN END TO END: PASSED", 0 leftovers.
+- [x] Step 4 panel built against the live backend (main.dart.js 3,449,528 bytes).
+- [x] Step 5 `cloudflared` 2026.11.2 installed by winget (`C:\Program Files (x86)\cloudflared`; not on this shell's PATH until a new terminal opens).
+- [x] Step 6 `serve-panel.mjs` running; public address serves the panel (page, main.dart.js and deep paths return 200; outside Telegram it shows the landing page with "couldn't sign you in", as expected). First load took ~30 s uncompressed, so serve-panel now gzips text assets and answers ETag revalidation with 304: main.dart.js 990,874 bytes in 3.2 s through the tunnel (was 3,449,528 bytes in 12.6 s).
+- [ ] Step 7 point the bot (separate go). [ ] Step 8 founder phone test. [ ] Step 9 arm reports (separate go, after VPS).
+
 ## Handoff
 T0–T7 are built, reviewed (per task, then a two-half whole-branch review and a fix wave with a clean re-review) and verified locally on branch `owner-bot` in `D:\actra\.worktrees\owner-bot`. Not merged, not pushed, not deployed. Next action: founder go for T8, following the go-live sequence in Result; arming the reports and pointing the bot are separate gos. Backend tests must run with `ACTRA_TEST_PG_PORT=54339` (plain `npm test` silently runs nothing on this PC). SDD ledger with every ruling: `.superpowers/sdd/2026-11-28-actra-owner-mini-app-xl/progress.md` (git-ignored).

@@ -5,6 +5,7 @@
 
 import { createHmac } from 'node:crypto';
 import { createReadStream } from 'node:fs';
+import { createGzip } from 'node:zlib';
 import { stat } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -272,16 +273,34 @@ export function createPanelServer(root) {
       else if (target.spa) file = index; // also "/" and any folder: never a listing
       if (!file || !(await isFile(file))) return send(404, 'Not found');
 
-      const { size } = await stat(file);
-      res.writeHead(200, {
-        'Content-Type': contentTypeFor(file),
-        'Content-Length': size,
+      const { size, mtimeMs } = await stat(file);
+      const type = contentTypeFor(file);
+      // "no-cache" = revalidate every open; the ETag lets a phone that already
+      // has the file get a 304 instead of downloading 3 MB again.
+      const etag = `"${size.toString(16)}-${Math.floor(mtimeMs).toString(16)}"`;
+      const headers = {
+        'Content-Type': type,
         // Rebuilds and new tunnel URLs should show at once in Telegram's web view.
         'Cache-Control': 'no-cache',
+        ETag: etag,
+        Vary: 'Accept-Encoding',
         'X-Content-Type-Options': 'nosniff',
-      });
+      };
+      if (req.headers['if-none-match'] === etag) {
+        res.writeHead(304, headers);
+        return res.end();
+      }
+      // Text assets (main.dart.js is ~3.4 MB) shrink ~70% with gzip, which
+      // matters through a home-upload tunnel on a phone.
+      const gzip = /^(text\/|application\/(javascript|json|wasm)|font\/)/.test(type)
+        && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
+      if (gzip) headers['Content-Encoding'] = 'gzip';
+      else headers['Content-Length'] = size;
+      res.writeHead(200, headers);
       if (req.method === 'HEAD') return res.end();
-      createReadStream(file).on('error', () => res.destroy()).pipe(res);
+      const body = createReadStream(file).on('error', () => res.destroy());
+      if (gzip) body.pipe(createGzip({ level: 6 })).on('error', () => res.destroy()).pipe(res);
+      else body.pipe(res);
     } catch {
       if (!res.headersSent) send(500, 'Server error');
       else res.destroy();
