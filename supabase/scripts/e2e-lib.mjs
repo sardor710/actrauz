@@ -68,7 +68,7 @@ export async function signIn(label, phone) {
 
   const verified = await call('/auth/v1/verify', { body: { type: 'magiclink', token_hash: claimed.data.token_hash } });
   assert.equal(verified.status, 200, `session exchange failed: ${JSON.stringify(verified.data)}`);
-  const session = { jwt: verified.data.access_token, userId: verified.data.user.id, isNew: claimed.data.is_new, token, poll_secret };
+  const session = { jwt: verified.data.access_token, userId: verified.data.user.id, isNew: claimed.data.is_new, token, poll_secret, telegramId };
   created.users.push(session.userId);
   console.log(`  ${label}: signed in as ${session.userId} (${session.isNew ? 'new account' : 'existing account'})`);
   return session;

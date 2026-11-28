@@ -2,7 +2,7 @@
 // Supabase CLI against the hosted project. Secret values are never printed.
 
 import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -84,6 +84,26 @@ export function supabase(env, args, { capture = false } = {}) {
       }
     });
   });
+}
+
+/**
+ * Sets Supabase function secrets (project-wide: every function sees them)
+ * through a short-lived file, so the values never appear in a command line.
+ * Targets the linked project: run `supabase link --project-ref <ref>` first.
+ */
+export async function setFunctionSecrets(env, values) {
+  const lines = Object.entries(values).map(([name, value]) => `${name}=${value}`);
+  if (!lines.length) return;
+  const tempDir = path.join(supabaseDir, '.temp');
+  const secretsFile = path.join(tempDir, 'function-secrets.env');
+  mkdirSync(tempDir, { recursive: true });
+  writeFileSync(secretsFile, lines.join('\n') + '\n');
+  try {
+    // --yes: running the script is the confirmation the CLI asks for.
+    await supabase(env, ['secrets', 'set', '--env-file', `"${secretsFile}"`, '--yes']);
+  } finally {
+    rmSync(secretsFile, { force: true });
+  }
 }
 
 /**

@@ -4,9 +4,10 @@ import 'dart:js_interop_unsafe';
 import 'telegram_bridge.dart';
 import 'telegram_bridge_stub.dart';
 
-/// On the web: `window.Telegram.WebApp` (telegram-web-app.js, loaded by
-/// web/index.html). Without it (a plain browser where the script did not
-/// load) the mini app behaves as outside Telegram.
+/// On the web: `window.Telegram.WebApp` (telegram-web-app.js, which
+/// tool/build_owner_panel.cmd adds to the owner panel build only; the shared
+/// web/index.html does not load it). Without it (`flutter run`, or a browser
+/// where the script did not load) the mini app behaves as outside Telegram.
 TelegramBridge createTelegramBridge() {
   final telegram = globalContext.getProperty<JSObject?>('Telegram'.toJS);
   final webApp = telegram?.getProperty<JSObject?>('WebApp'.toJS);

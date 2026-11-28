@@ -24,6 +24,8 @@ export interface BotTexts {
   panelIntroVisitor: string;
   /** The inline button and the owner's menu button. */
   panelButton: string;
+  /** The /panel entry in the bot's command menu (setMyCommands: 1-256 characters). */
+  panelCommand: string;
 }
 
 export const botTexts: Record<Language, BotTexts> = {
@@ -40,6 +42,7 @@ export const botTexts: Record<Language, BotTexts> = {
     panelIntroOwner: 'Owner paneli tayyor: bronlar, kalendar va hisobotlar bir joyda. Ochish uchun pastdagi tugmani bosing.',
     panelIntroVisitor: 'Bu Actra — sport maydonlarini bron qilish ilovasi. Pastdagi tugma orqali u haqida bilib oling.',
     panelButton: 'Owner paneli',
+    panelCommand: 'Owner paneli: bronlar, kalendar, hisobotlar',
   },
   ru: {
     askContact:
@@ -54,6 +57,7 @@ export const botTexts: Record<Language, BotTexts> = {
     panelIntroOwner: 'Панель владельца готова: брони, календарь и отчёты в одном месте. Нажмите кнопку ниже, чтобы открыть.',
     panelIntroVisitor: 'Это Actra — приложение для бронирования спортивных площадок. Нажмите кнопку ниже, чтобы узнать подробнее.',
     panelButton: 'Панель владельца',
+    panelCommand: 'Панель владельца: брони, календарь, отчёты',
   },
   kk: {
     askContact:
@@ -68,6 +72,7 @@ export const botTexts: Record<Language, BotTexts> = {
     panelIntroOwner: 'Иесі панелі дайын: брондар, күнтізбе және есептер бір жерде. Ашу үшін төмендегі түймені басыңыз.',
     panelIntroVisitor: 'Бұл Actra — спорт алаңдарын броньдауға арналған қолданба. Толығырақ білу үшін төмендегі түймені басыңыз.',
     panelButton: 'Иесі панелі',
+    panelCommand: 'Иесі панелі: брондар, күнтізбе, есептер',
   },
   en: {
     askContact:
@@ -82,5 +87,6 @@ export const botTexts: Record<Language, BotTexts> = {
     panelIntroOwner: 'Your owner panel is ready: bookings, calendar and reports in one place. Tap the button below to open it.',
     panelIntroVisitor: 'This is Actra, an app for booking sports venues. Tap the button below to learn more.',
     panelButton: 'Owner panel',
+    panelCommand: 'Owner panel: bookings, calendar, reports',
   },
 };
