@@ -71,6 +71,20 @@ class SessionController extends Notifier<SessionState> {
     await ref.read(authRepositoryProvider).signOut();
   }
 
+  /// Forgets the signed-in player on this device only: the remembered name
+  /// (even one kept without a session) and this device's backend session.
+  /// Sessions on other devices stay. Used by the owner mini app when whoever
+  /// opened it is not (or could not be confirmed as) an owner. Never throws.
+  Future<void> signOutLocally() async {
+    if (state.userName != null) state = SessionState(languageCode: state.languageCode, cityId: state.cityId);
+    try {
+      await ref.read(sharedPrefsProvider).remove(_user);
+    } catch (_) {
+      // The name is already gone from the session state.
+    }
+    await ref.read(authRepositoryProvider).signOutLocally();
+  }
+
   /// The deletion under way, if any.
   Future<void>? _deleting;
 

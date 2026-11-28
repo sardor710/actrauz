@@ -41,7 +41,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
     try {
       result = await ref.read(miniAppSignInProvider.future);
     } catch (_) {
-      // No detail is kept or shown: it may concern the launch data.
+      // No detail is kept or shown: it may concern the launch data. Nobody is
+      // signed in on this device afterwards, whoever was before.
+      await session.signOutLocally();
       if (kLanguageCodes.contains(telegramLanguage)) await session.setLanguage(telegramLanguage!);
       if (mounted) context.go('/landing?failed=1');
       return;
@@ -54,6 +56,8 @@ class _BootScreenState extends ConsumerState<BootScreen> {
         ready.state = true;
         if (mounted) context.go(_ownerLocation(widget.next));
       case MiniAppVisitor(:final language):
+        // A session or name left by an earlier launch is not this person's.
+        await session.signOutLocally();
         await session.setLanguage(language);
         if (mounted) context.go('/landing');
     }

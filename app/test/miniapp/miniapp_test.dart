@@ -164,6 +164,32 @@ void main() {
     expect(find.byType(OwnerDashboardScreen), findsNothing);
   });
 
+  testWidgets('a visitor keeps no signed-in name from an earlier launch', (tester) async {
+    await pumpMiniApp(
+      tester,
+      prefs: {'lang': 'ru', 'city': 'tashkent', 'user_name': 'Old'},
+      signIn: () async => MiniAppVisitor(language: 'uz'),
+    );
+
+    expect(find.byType(LandingScreen), findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(find.byType(LandingScreen)));
+    expect(container.read(sessionProvider).userName, isNull);
+    expect((await SharedPreferences.getInstance()).containsKey('user_name'), isFalse);
+  });
+
+  testWidgets('a failed sign-in keeps no signed-in name from an earlier launch', (tester) async {
+    await pumpMiniApp(
+      tester,
+      prefs: {'lang': 'ru', 'city': 'tashkent', 'user_name': 'Old'},
+      signIn: () async => throw const MiniAppSignInFailed(),
+    );
+
+    expect(find.text(en.miniSignInFailed), findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(find.byType(LandingScreen)));
+    expect(container.read(sessionProvider).userName, isNull);
+    expect((await SharedPreferences.getInstance()).containsKey('user_name'), isFalse);
+  });
+
   testWidgets('/home redirects to /owner', (tester) async {
     await pumpMiniApp(tester, signIn: () async => MiniAppOwner(language: 'en'), initialLocation: '/home');
 
