@@ -22,8 +22,10 @@ export interface BotTexts {
   panelIntroOwner: string;
   /** /panel for everyone else: the button opens the Actra landing page. */
   panelIntroVisitor: string;
-  /** The inline button and the owner's menu button. */
+  /** The owner's inline button and menu button (also set by the weekly report). */
   panelButton: string;
+  /** The inline button under panelIntroVisitor: opens the Actra landing page. */
+  visitorButton: string;
   /** The /panel entry in the bot's command menu (setMyCommands: 1-256 characters). */
   panelCommand: string;
 }
@@ -39,10 +41,11 @@ export const botTexts: Record<Language, BotTexts> = {
     ownNumberOnly: 'Iltimos, pastdagi tugma orqali oʻz raqamingizni yuboring. Boshqa kontakt qabul qilinmaydi.',
     linkExpired: 'Bu havola eskirgan. Actra ilovasida “Telegram orqali davom etish” tugmasini qayta bosing.',
     openApp: 'Bu Actra ilovasiga kirish boti. Ilovani oching va “Telegram orqali davom etish” tugmasini bosing.',
-    panelIntroOwner: 'Owner paneli tayyor: bronlar, kalendar va hisobotlar bir joyda. Ochish uchun pastdagi tugmani bosing.',
+    panelIntroOwner: 'Maydon egasi paneli tayyor: bronlar, taqvim va hisobotlar bir joyda. Ochish uchun pastdagi tugmani bosing.',
     panelIntroVisitor: 'Bu Actra — sport maydonlarini bron qilish ilovasi. Pastdagi tugma orqali u haqida bilib oling.',
-    panelButton: 'Owner paneli',
-    panelCommand: 'Owner paneli: bronlar, kalendar, hisobotlar',
+    panelButton: 'Maydon egasi paneli',
+    visitorButton: "Actra'ni ochish",
+    panelCommand: 'Maydon egasi paneli: bronlar, taqvim, hisobotlar',
   },
   ru: {
     askContact:
@@ -57,6 +60,7 @@ export const botTexts: Record<Language, BotTexts> = {
     panelIntroOwner: 'Панель владельца готова: брони, календарь и отчёты в одном месте. Нажмите кнопку ниже, чтобы открыть.',
     panelIntroVisitor: 'Это Actra — приложение для бронирования спортивных площадок. Нажмите кнопку ниже, чтобы узнать подробнее.',
     panelButton: 'Панель владельца',
+    visitorButton: 'Открыть Actra',
     panelCommand: 'Панель владельца: брони, календарь, отчёты',
   },
   kk: {
@@ -69,10 +73,11 @@ export const botTexts: Record<Language, BotTexts> = {
     ownNumberOnly: 'Өтінеміз, төмендегі түймені басып, өз нөміріңізді жіберіңіз. Басқа адамның контактісі қабылданбайды.',
     linkExpired: 'Бұл сілтеменің мерзімі өтті. Actra қолданбасында «Telegram арқылы жалғастыру» түймесін қайта басыңыз.',
     openApp: 'Бұл Actra қолданбасына кіруге арналған бот. Қолданбаны ашып, «Telegram арқылы жалғастыру» түймесін басыңыз.',
-    panelIntroOwner: 'Иесі панелі дайын: брондар, күнтізбе және есептер бір жерде. Ашу үшін төмендегі түймені басыңыз.',
-    panelIntroVisitor: 'Бұл Actra — спорт алаңдарын броньдауға арналған қолданба. Толығырақ білу үшін төмендегі түймені басыңыз.',
-    panelButton: 'Иесі панелі',
-    panelCommand: 'Иесі панелі: брондар, күнтізбе, есептер',
+    panelIntroOwner: 'Нысан иесінің панелі дайын: брондаулар, күнтізбе және есептер бір жерде. Ашу үшін төмендегі түймені басыңыз.',
+    panelIntroVisitor: 'Бұл Actra — спорт нысандарын брондауға арналған қолданба. Толығырақ білу үшін төмендегі түймені басыңыз.',
+    panelButton: 'Нысан иесінің панелі',
+    visitorButton: 'Actra-ны ашу',
+    panelCommand: 'Нысан иесінің панелі: брондаулар, күнтізбе, есептер',
   },
   en: {
     askContact:
@@ -87,6 +92,7 @@ export const botTexts: Record<Language, BotTexts> = {
     panelIntroOwner: 'Your owner panel is ready: bookings, calendar and reports in one place. Tap the button below to open it.',
     panelIntroVisitor: 'This is Actra, an app for booking sports venues. Tap the button below to learn more.',
     panelButton: 'Owner panel',
+    visitorButton: 'Open Actra',
     panelCommand: 'Owner panel: bookings, calendar, reports',
   },
 };

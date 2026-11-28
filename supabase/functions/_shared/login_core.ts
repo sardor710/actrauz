@@ -202,12 +202,19 @@ async function offerPanel(
   const plain = () => deps.telegram.sendMessage(chatId, botTexts[telegramLanguage].openApp, removeKeyboard);
   if (!deps.panelUrl) return plain();
 
-  const owner = await deps.owners.byTelegram(senderId);
+  let owner: { language: string | null } | null;
+  try {
+    owner = await deps.owners.byTelegram(senderId);
+  } catch (error) {
+    // The owner lookup is down: answer as the bot always did.
+    console.error('owner lookup failed', error);
+    return plain();
+  }
   if (!owner && !visitorsToo) return plain();
   const language = owner ? pickLanguage(owner.language ?? telegramLanguage) : telegramLanguage;
   const texts = botTexts[language];
   await deps.telegram.sendMessage(chatId, owner ? texts.panelIntroOwner : texts.panelIntroVisitor, {
-    inline_keyboard: [[{ text: texts.panelButton, web_app: { url: deps.panelUrl } }]],
+    inline_keyboard: [[{ text: owner ? texts.panelButton : texts.visitorButton, web_app: { url: deps.panelUrl } }]],
   });
   if (!owner) return;
   // A convenience: the message and its button are already delivered.

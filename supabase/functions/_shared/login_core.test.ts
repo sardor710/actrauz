@@ -423,8 +423,8 @@ test('a deletion that stopped before closing the auth user: signing in again clo
 const panel = (from: number, language_code = 'en'): TelegramUpdate => ({
   message: { chat: { id: from, type: 'private' }, from: { id: from, language_code }, text: '/panel' },
 });
-const panelKeyboard = (language: 'uz' | 'ru' | 'kk' | 'en') => ({
-  inline_keyboard: [[{ text: botTexts[language].panelButton, web_app: { url: 'https://panel.example/owner' } }]],
+const panelKeyboard = (language: 'uz' | 'ru' | 'kk' | 'en', button: 'panelButton' | 'visitorButton' = 'panelButton') => ({
+  inline_keyboard: [[{ text: botTexts[language][button], web_app: { url: 'https://panel.example/owner' } }]],
 });
 
 test("/panel from an owner sends the web_app button in the owner's language and sets the menu button", async () => {
@@ -444,10 +444,11 @@ test("an owner with no profile language gets Telegram's, then Russian", async ()
   assert.equal(lastMessage().text, botTexts.ru.panelIntroOwner);
 });
 
-test('/panel from a non-owner sends the visitor text with the button', async () => {
+test('/panel from a non-owner sends the visitor text with the neutral visitor button', async () => {
   await handleUpdate(deps, panel(9, 'uz'));
   assert.equal(lastMessage().text, botTexts.uz.panelIntroVisitor);
-  assert.deepEqual(lastMessage().markup, panelKeyboard('uz'));
+  assert.deepEqual(lastMessage().markup, panelKeyboard('uz', 'visitorButton'));
+  assert.notEqual(botTexts.uz.visitorButton, botTexts.uz.panelButton);
   assert.deepEqual(menus, [], 'no menu button for a visitor');
 });
 
@@ -486,6 +487,18 @@ test('the panel message goes out even if the menu button cannot be set', async (
   assert.equal(lastMessage().text, botTexts.en.panelIntroOwner);
 });
 
+test('a failing owner lookup falls back to the plain openApp reply', async () => {
+  deps.owners.byTelegram = async () => {
+    throw new Error('database down');
+  };
+  await handleUpdate(deps, panel(5, 'kk'));
+  assert.equal(lastMessage().text, botTexts.kk.openApp);
+  assert.deepEqual(lastMessage().markup, { remove_keyboard: true });
+  await handleUpdate(deps, start(5, undefined, 'en'));
+  assert.equal(lastMessage().text, botTexts.en.openApp);
+  assert.deepEqual(menus, []);
+});
+
 test('/start with a token still signs an owner in as before', async () => {
   owners.set(5, { language: 'en' });
   const login = await startLogin(deps, { language: 'en' });
@@ -494,8 +507,22 @@ test('/start with a token still signs an owner in as before', async () => {
   assert.deepEqual(menus, []);
 });
 
+test("uz and kk panel texts use the app's words", () => {
+  const panelKeys = ['panelIntroOwner', 'panelIntroVisitor', 'panelButton', 'visitorButton', 'panelCommand'] as const;
+  const uz = panelKeys.map((k) => botTexts.uz[k]).join(' ');
+  assert.doesNotMatch(uz, /Owner|kalendar/);
+  assert.match(botTexts.uz.panelButton, /Maydon egasi/);
+  assert.match(botTexts.uz.panelCommand, /taqvim/);
+  const kk = panelKeys.map((k) => botTexts.kk[k]).join(' ');
+  assert.doesNotMatch(kk, /Иесі панелі|брондар|броньд/);
+  assert.match(botTexts.kk.panelButton, /Нысан иесі/);
+  assert.match(botTexts.kk.panelCommand, /брондаулар/);
+});
+
 test('every language has the panel texts', () => {
   for (const l of ['uz', 'ru', 'kk', 'en'] as const) {
-    for (const k of ['panelIntroOwner', 'panelIntroVisitor', 'panelButton'] as const) assert.ok(botTexts[l][k].length > 0);
+    for (const k of ['panelIntroOwner', 'panelIntroVisitor', 'panelButton', 'visitorButton', 'panelCommand'] as const) {
+      assert.ok(botTexts[l][k]?.length > 0, `${l}.${k}`);
+    }
   }
 });
