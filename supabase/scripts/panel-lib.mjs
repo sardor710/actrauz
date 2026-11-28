@@ -43,6 +43,42 @@ export function parseTunnelUrl(text) {
 }
 
 // ---------------------------------------------------------------------------
+// Script arguments
+// ---------------------------------------------------------------------------
+
+/**
+ * What deploy.mjs does to the Monday owner report job (app.job_settings):
+ * 'arm' or 'disarm' only when `jobs` is named explicitly, else null (the
+ * default run and `functions` never arm it).
+ */
+export function jobSettingsAction(args) {
+  const disarm = args.includes('--disarm');
+  if (!args.includes('jobs')) {
+    if (disarm) throw new Error('--disarm goes with jobs: node scripts/deploy.mjs jobs --disarm');
+    return null;
+  }
+  return disarm ? 'disarm' : 'arm';
+}
+
+/**
+ * serve-panel.mjs options: { port, tunnel, pointBot }, or { error }. The bot
+ * (every owner's menu button) is re-pointed only with an explicit --point-bot,
+ * which needs the tunnel.
+ */
+export function servePanelOptions(args) {
+  const usage = 'Usage: node scripts/serve-panel.mjs [--port 5690] [--no-tunnel | --point-bot]';
+  const portAt = args.indexOf('--port');
+  const port = portAt === -1 ? 5690 : Number(args[portAt + 1]);
+  const flags = new Set(['--no-tunnel', '--point-bot', '--port']);
+  const unknown = args.filter((a, i) => !flags.has(a) && !(portAt !== -1 && i === portAt + 1));
+  if (unknown.length || !Number.isInteger(port) || port < 1 || port > 65535) return { error: usage };
+  const tunnel = !args.includes('--no-tunnel');
+  const pointBot = args.includes('--point-bot');
+  if (pointBot && !tunnel) return { error: `--point-bot needs the tunnel (drop --no-tunnel).\n${usage}` };
+  return { port, tunnel, pointBot };
+}
+
+// ---------------------------------------------------------------------------
 // Bot command menu and owners' menu buttons
 // ---------------------------------------------------------------------------
 
@@ -105,7 +141,10 @@ export async function applyPanelUrl(deps, input, { dryRun = false, skipOwners = 
 
   // setMyCommands replaces the whole list, so keep what is already there. A
   // language's own list replaces the default one for its users, so a
-  // language with no list yet starts from the default list.
+  // language with no list yet starts from the default list. That list is a
+  // frozen copy: a later change to the default list (in BotFather or by
+  // setMyCommands) does not reach the languages. Nothing else in this repo
+  // calls setMyCommands today; re-running panel-url merges again.
   const defaultCommands = dryRun ? [] : ((await deps.telegram('getMyCommands', {})) ?? []);
   for (const code of COMMAND_LANGUAGES) {
     const panel = panelCommandFor(code);

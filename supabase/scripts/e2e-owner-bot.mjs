@@ -53,11 +53,13 @@ async function reportPreview(onlyOwner, secret = env.OWNER_REPORT_SECRET) {
 }
 
 let venueId = null;
+let adminId = null;
 let failed = false;
 try {
   step('Signing in an admin and an owner');
   const suffix = String(randomInt(10_000_000)).padStart(7, '0');
   const admin = await signIn('admin', `+99805${suffix}`);
+  adminId = admin.userId;
   const owner = await signIn('owner', `+99806${suffix}`);
   const tag = [...suffix].map((d) => 'abcdefghij'[d]).join('');
   const ownerName = `E2E Owner ${tag}`;
@@ -147,11 +149,19 @@ try {
         : []),
     ],
   });
-  const left = await sql(
-    env,
-    `select (select count(*) from public.venues where name_en like 'E2E test venue%') as venues,
-            (select count(*) from public.profiles where full_name like 'E2E %') as profiles`,
-  );
-  console.log(`  left behind: ${left[0].venues} test venues, ${left[0].profiles} test profiles`);
+  const byHand = `venue ${venueId ?? '-'} (with its bookings), app_admins row for ${adminId ?? '-'}, users ${users || '-'}`;
+  try {
+    const left = await sql(
+      env,
+      `select (select count(*) from public.venues where name_en like 'E2E test venue%') as venues,
+              (select count(*) from public.profiles where full_name like 'E2E %') as profiles,
+              (select count(*) from public.venues where id = ${venueId ? `'${venueId}'` : 'null'}) as this_venue,
+              (select count(*) from public.app_admins where user_id = ${adminId ? `'${adminId}'` : 'null'}) as this_admin`,
+    );
+    console.log(`  left behind: ${left[0].venues} test venues, ${left[0].profiles} test profiles`);
+    if (Number(left[0].this_venue) || Number(left[0].this_admin)) console.error(`  NOT fully cleaned up; remove by hand: ${byHand}`);
+  } catch (e) {
+    console.error(`  could not check the cleanup (${e.message}); if anything is left, remove by hand: ${byHand}`);
+  }
 }
 process.exit(failed ? 1 : 0);

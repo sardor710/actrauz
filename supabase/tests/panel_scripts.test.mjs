@@ -12,6 +12,8 @@ import { botTexts, languages } from '../functions/_shared/bot_texts.ts';
 import { verifyInitData } from '../functions/_shared/webapp_login_core.ts';
 import {
   applyPanelUrl,
+  jobSettingsAction,
+  servePanelOptions,
   COMMAND_LANGUAGES,
   createPanelServer,
   mergeCommands,
@@ -243,4 +245,27 @@ test('the shared web/index.html does not load telegram-web-app.js but can take i
   const shared = await readFile(path.join(appDir, 'web', 'index.html'), 'utf8');
   assert.ok(!shared.includes('telegram-web-app.js'), 'the main app must not load Telegram\'s script');
   assert.ok(injectTelegramScript(shared).includes(TELEGRAM_SCRIPT));
+});
+
+// ---------------------------------------------------------------------------
+
+test('deploy.mjs arms the Monday reports only when jobs is named', () => {
+  assert.equal(jobSettingsAction([]), null, 'the default run never arms');
+  assert.equal(jobSettingsAction(['functions']), null);
+  assert.equal(jobSettingsAction(['db', 'functions', 'telegram', 'app']), null);
+  assert.equal(jobSettingsAction(['jobs']), 'arm');
+  assert.equal(jobSettingsAction(['functions', 'jobs']), 'arm');
+  assert.equal(jobSettingsAction(['jobs', '--disarm']), 'disarm');
+  assert.throws(() => jobSettingsAction(['--disarm']), /goes with jobs/);
+  assert.throws(() => jobSettingsAction(['functions', '--disarm']), /goes with jobs/);
+});
+
+test('serve-panel re-points the bot only with --point-bot', () => {
+  assert.deepEqual(servePanelOptions([]), { port: 5690, tunnel: true, pointBot: false });
+  assert.deepEqual(servePanelOptions(['--point-bot']), { port: 5690, tunnel: true, pointBot: true });
+  assert.deepEqual(servePanelOptions(['--port', '5700', '--no-tunnel']), { port: 5700, tunnel: false, pointBot: false });
+  assert.match(servePanelOptions(['--no-tunnel', '--point-bot']).error, /needs the tunnel/);
+  assert.match(servePanelOptions(['--port', 'abc']).error, /Usage/);
+  assert.match(servePanelOptions(['--port']).error, /Usage/);
+  assert.match(servePanelOptions(['--point_bot']).error, /Usage/);
 });

@@ -1,48 +1,59 @@
 // Serves the owner panel build from this PC through a temporary public HTTPS
-// address (a Cloudflare quick tunnel), and points the bot at it.
+// address (a Cloudflare quick tunnel).
 //
-//   node scripts/serve-panel.mjs                 port 5690, tunnel, panel-url
+// WARNING: --point-bot re-points the live bot at this tunnel: it runs
+// scripts/panel-url.mjs, which sets OWNER_PANEL_URL (.env and the function
+// secret), adds /panel to the bot's command menu and re-sets the menu button
+// of EVERY real venue owner to this address. That address dies when this
+// script stops. Use --point-bot only with the founder's go.
+//
+//   node scripts/serve-panel.mjs                 port 5690 + tunnel; prints the
+//                                                address and the panel-url command,
+//                                                changes nothing in the bot
+//   node scripts/serve-panel.mjs --point-bot     the same, then runs panel-url.mjs
 //   node scripts/serve-panel.mjs --port 5700
 //   node scripts/serve-panel.mjs --no-tunnel     only http://127.0.0.1:<port>, nothing public
 //
 // Build first: app\tool\build_owner_panel.cmd (writes app/build/owner_panel).
-// With the tunnel it needs `cloudflared` on PATH, reads the
-// https://<name>.trycloudflare.com address from its output, runs
-// scripts/panel-url.mjs with it and prints it. The address changes every
-// time this starts. Ctrl+C stops the server and the tunnel.
+// The tunnel needs `cloudflared` on PATH; the https://<name>.trycloudflare.com
+// address is read from its output and changes every time this starts.
+// Ctrl+C stops the server and the tunnel.
 
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createPanelServer, parseTunnelUrl } from './panel-lib.mjs';
+import { createPanelServer, parseTunnelUrl, servePanelOptions } from './panel-lib.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const buildDir = path.resolve(here, '..', '..', 'app', 'build', 'owner_panel');
 
-const args = process.argv.slice(2);
-const tunnel = !args.includes('--no-tunnel');
-const portArg = args.indexOf('--port');
-const port = portArg === -1 ? 5690 : Number(args[portArg + 1]);
-const known = new Set(['--no-tunnel', '--port']);
-const unknown = args.filter((a, i) => !known.has(a) && !(portArg !== -1 && i === portArg + 1));
-if (unknown.length || !Number.isInteger(port) || port < 1 || port > 65535) {
-  console.error('Usage: node scripts/serve-panel.mjs [--port 5690] [--no-tunnel]');
+const options = servePanelOptions(process.argv.slice(2));
+if (options.error) {
+  console.error(options.error);
   process.exit(2);
 }
+const { port, tunnel, pointBot } = options;
 
 if (!existsSync(path.join(buildDir, 'index.html'))) {
-  console.error(`No build at ${buildDir}.\nRun app\\tool\\build_owner_panel.cmd first.`);
+  console.error(`No build at ${buildDir}.\nRun app\tool\build_owner_panel.cmd first.`);
   process.exit(1);
 }
 
 const server = createPanelServer(buildDir);
 let cloudflared = null;
+let panelUrlRunning = null; // the address panel-url.mjs is pointing the bot at
 let stopping = false;
 
 function stop(code = 0) {
   if (stopping) return;
   stopping = true;
+  if (panelUrlRunning) {
+    console.error(
+      `\nStopped while panel-url.mjs was running: owners' menu buttons and the bot's commands may be half-updated.\n` +
+        `Re-run it with the address the bot should use, e.g.:\n  node scripts/panel-url.mjs <https-url>`,
+    );
+  }
   if (cloudflared && cloudflared.exitCode === null) cloudflared.kill();
   server.close(() => process.exit(code));
   setTimeout(() => process.exit(code), 2000).unref();
@@ -87,7 +98,7 @@ function startTunnel() {
     const url = parseTunnelUrl(output);
     if (url) {
       found = url;
-      onTunnel(url);
+      onTunnel(`${url}/`);
     }
   };
   // cloudflared logs to stderr; read both to be safe.
@@ -101,10 +112,22 @@ function startTunnel() {
 }
 
 function onTunnel(url) {
-  console.log(`\nPublic panel address: ${url}/\nPointing the bot at it (scripts/panel-url.mjs)...`);
-  const child = spawn(process.execPath, [path.join(here, 'panel-url.mjs'), `${url}/`], { stdio: 'inherit' });
+  console.log(`\nPublic panel address: ${url}`);
+  if (!pointBot) {
+    console.log(
+      'The bot was NOT changed. To point every owner\'s menu button at this address (founder\'s go only),\n' +
+        `run in another terminal while this keeps running:\n  node scripts/panel-url.mjs ${url}`,
+    );
+    return;
+  }
+  console.log('Pointing the bot at it (--point-bot: scripts/panel-url.mjs)...');
+  panelUrlRunning = url;
+  const child = spawn(process.execPath, [path.join(here, 'panel-url.mjs'), url], { stdio: 'inherit' });
   child.on('exit', (code) => {
-    if (code === 0) console.log(`\nOwner panel live at ${url}/  (Ctrl+C stops the server and the tunnel)`);
-    else console.error(`\npanel-url.mjs failed (exit ${code}); the tunnel is up at ${url}/ but the bot was not updated.`);
+    panelUrlRunning = null;
+    // Ctrl+C reaches panel-url too, so it may exit first: warn from here as well.
+    if (code === 0) {
+      if (!stopping) console.log(`\nOwner panel live at ${url}  (Ctrl+C stops the server and the tunnel)`);
+    } else console.error(`\npanel-url.mjs failed (exit ${code}); the tunnel is up at ${url} but the bot may be only partly updated. Re-run: node scripts/panel-url.mjs ${url}`);
   });
 }
