@@ -346,7 +346,8 @@ Each step needs the founder's go. Arming the reports and pointing the bot are se
 - [x] Step 4 panel built against the live backend (main.dart.js 3,449,528 bytes).
 - [x] Step 5 `cloudflared` 2026.11.2 installed by winget (`C:\Program Files (x86)\cloudflared`; not on this shell's PATH until a new terminal opens).
 - [x] Step 6 `serve-panel.mjs` running; public address serves the panel (page, main.dart.js and deep paths return 200; outside Telegram it shows the landing page with "couldn't sign you in", as expected). First load took ~30 s uncompressed, so serve-panel now gzips text assets and answers ETag revalidation with 304: main.dart.js 990,874 bytes in 3.2 s through the tunnel (was 3,449,528 bytes in 12.6 s).
-- [ ] Step 7 point the bot (separate go). [ ] Step 8 founder phone test. [ ] Step 9 arm reports (separate go, after VPS).
+- [x] Step 7 (founder's go "Yes, point the bot"): `panel-url.mjs https://vacations-mesa-changed-effective.trycloudflare.com/` set OWNER_PANEL_URL (.env + function secret) and added /panel to the bot's commands (default, uz, ru, kk, en); 0 owner chats were linked, so no menu buttons changed (dry run first, same result).
+- [ ] Step 8 founder phone test. [ ] Step 9 arm reports (separate go, after VPS).
 
 ## Handoff
 T0–T7 are built, reviewed (per task, then a two-half whole-branch review and a fix wave with a clean re-review) and verified locally on branch `owner-bot` in `D:\actra\.worktrees\owner-bot`. Not merged, not pushed, not deployed. Next action: founder go for T8, following the go-live sequence in Result; arming the reports and pointing the bot are separate gos. Backend tests must run with `ACTRA_TEST_PG_PORT=54339` (plain `npm test` silently runs nothing on this PC). SDD ledger with every ruling: `.superpowers/sdd/2026-11-28-actra-owner-mini-app-xl/progress.md` (git-ignored).
