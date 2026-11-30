@@ -3313,4 +3313,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get withdrawAction => 'Withdraw';
+
+  @override
+  String get miniLandingTitle => 'Actra — your sports community';
+
+  @override
+  String get miniLandingPitch =>
+      'Book courts and pitches, join games, find players and register for tournaments in Tashkent, Almaty and Astana.';
+
+  @override
+  String get miniLandingSoon => 'The Actra app is coming soon.';
+
+  @override
+  String get miniLandingOwners =>
+      'Venue owners manage their venue right here. Ask Actra to connect your venue.';
+
+  @override
+  String get miniSigningIn => 'Signing you in…';
+
+  @override
+  String get miniSignInFailed =>
+      'We couldn\'t sign you in. Try again, or close and reopen the mini app.';
+
+  @override
+  String get ownerPanelDefaultName => 'Venue owner';
 }

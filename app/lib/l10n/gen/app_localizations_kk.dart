@@ -3319,4 +3319,28 @@ class AppLocalizationsKk extends AppLocalizations {
 
   @override
   String get withdrawAction => 'Шығару';
+
+  @override
+  String get miniLandingTitle => 'Actra — сіздің спорт қауымдастығыңыз';
+
+  @override
+  String get miniLandingPitch =>
+      'Ташкентте, Алматыда және Астанада корттар мен алаңдарды брондаңыз, ойындарға қосылыңыз, серіктес табыңыз және турнирлерге жазылыңыз.';
+
+  @override
+  String get miniLandingSoon => 'Actra қосымшасы жақында шығады.';
+
+  @override
+  String get miniLandingOwners =>
+      'Нысан иелері өз нысанын осы жерден басқарады. Нысаныңызды қосу үшін Actra-ға жазыңыз.';
+
+  @override
+  String get miniSigningIn => 'Кіріп жатырмыз…';
+
+  @override
+  String get miniSignInFailed =>
+      'Кіру мүмкін болмады. Қайтадан көріңіз немесе мини-қосымшаны жауып, қайта ашыңыз.';
+
+  @override
+  String get ownerPanelDefaultName => 'Нысан иесі';
 }

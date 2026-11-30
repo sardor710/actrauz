@@ -82,6 +82,9 @@ class FakeAuth implements AuthRepository {
     session = false;
   }
 
+  @override
+  Future<void> signOutLocally() async => session = false;
+
   /// What `deleteAccount` throws, if anything.
   Object? deleteError;
   int deletes = 0;

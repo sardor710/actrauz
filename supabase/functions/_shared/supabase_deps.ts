@@ -10,6 +10,9 @@ import type { AuthAccounts, Deps, LoginToken, TokenStatus } from './login_core.t
 import { closedAuthUser } from './delete_account_core.ts';
 import type { DeleteDeps } from './delete_account_core.ts';
 import type { Language } from './bot_texts.ts';
+import type { WebAppDeps } from './webapp_login_core.ts';
+import { reportPanelUrl } from './owner_report_core.ts';
+import type { ReportDeps, ReportOwner, SendResult } from './owner_report_core.ts';
 
 const env = (name: string): string => {
   const value = Deno.env.get(name);
@@ -52,9 +55,76 @@ const closeAuthUser = (admin: SupabaseClient) => async (userId: string) => {
   if (error) throw new Error(error.message);
 };
 
+/** A single-use magic-link hash the app exchanges for a session. */
+const issueSessionToken = (admin: SupabaseClient) => async (userId: string, phone: string) => {
+  // The address the account was created with, even if the default
+  // domain has changed since.
+  const account = await admin.auth.admin.getUserById(userId);
+  const email = account.data?.user?.email ?? loginEmail(phone);
+  const link = await admin.auth.admin.generateLink({ type: 'magiclink', email });
+  const hash = link.data?.properties?.hashed_token;
+  if (!hash) throw new Error(link.error?.message ?? 'could not issue a session');
+  return hash;
+};
+
+/**
+ * The account linked to a Telegram id, unless it was deleted. The owner rule
+ * (linked, not deleted, has a venue_owners row) is this plus ownsVenue.
+ */
+export const findByTelegram = (admin: SupabaseClient) => async (telegramUserId: number) => {
+  const row = must(
+    await admin
+      .from('profile_contacts')
+      .select('user_id, phone, profiles!inner(language, full_name, deleted_at)')
+      .eq('telegram_user_id', telegramUserId)
+      .is('profiles.deleted_at', null)
+      .maybeSingle(),
+  ) as { user_id: string; phone: string | null; profiles: { language: string | null; full_name: string | null } } | null;
+  if (!row || !row.phone) return null;
+  return { userId: row.user_id, phone: row.phone, language: row.profiles.language, fullName: row.profiles.full_name };
+};
+
+/** True when the user has a venue_owners row. */
+export const ownsVenue = (admin: SupabaseClient) => async (userId: string) => {
+  const { count, error } = await admin.from('venue_owners').select('venue_id', { count: 'exact', head: true }).eq('user_id', userId);
+  if (error) throw new Error(error.message);
+  return (count ?? 0) > 0;
+};
+
+/** The telegram-webapp-login function's deps. */
+export function makeWebAppDeps(): WebAppDeps {
+  const admin = adminClient();
+  return {
+    botToken: env('TELEGRAM_BOT_TOKEN'),
+    now: () => new Date(),
+    findByTelegram: findByTelegram(admin),
+    ownsVenue: ownsVenue(admin),
+    issueSessionToken: issueSessionToken(admin),
+  };
+}
+
+/** The owner panel's address (OWNER_PANEL_URL); empty when unset. */
+const ownerPanelUrl = () => Deno.env.get('OWNER_PANEL_URL') ?? '';
+
+/**
+ * setChatMenuButton: a Mini App button for one chat, used by the bot's /panel
+ * and the weekly report alike (callers pass botTexts[language].panelButton).
+ * Throws when Telegram refuses.
+ */
+const setChatMenuButton = (botToken: string) => async (chatId: number, text: string, url: string) => {
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/setChatMenuButton`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, menu_button: { type: 'web_app', text, web_app: { url } } }),
+  });
+  if (!res.ok) throw new Error(`Telegram setChatMenuButton failed: ${res.status} ${(await res.text()).slice(0, 500)}`);
+};
+
 export function makeDeps(): Deps {
   const admin = adminClient();
   const botToken = env('TELEGRAM_BOT_TOKEN');
+  const findAccount = findByTelegram(admin);
+  const hasVenue = ownsVenue(admin);
 
   const authAccounts: AuthAccounts = {
     create: async (email, phone) => {
@@ -127,16 +197,7 @@ export function makeDeps(): Deps {
 
       linkTelegram,
 
-      issueSessionToken: async (userId: string, phone: string) => {
-        // The address the account was created with, even if the default
-        // domain has changed since.
-        const account = await admin.auth.admin.getUserById(userId);
-        const email = account.data?.user?.email ?? loginEmail(phone);
-        const link = await admin.auth.admin.generateLink({ type: 'magiclink', email });
-        const hash = link.data?.properties?.hashed_token;
-        if (!hash) throw new Error(link.error?.message ?? 'could not issue a session');
-        return hash;
-      },
+      issueSessionToken: issueSessionToken(admin),
     },
 
     telegram: {
@@ -148,7 +209,17 @@ export function makeDeps(): Deps {
         });
         if (!res.ok) throw new Error(`Telegram sendMessage failed: ${res.status} ${await res.text()}`);
       },
+      setMenuButton: setChatMenuButton(botToken),
     },
+    // The owner rule lives in findByTelegram + ownsVenue only.
+    owners: {
+      byTelegram: async (telegramUserId: number) => {
+        const account = await findAccount(telegramUserId);
+        return account && (await hasVenue(account.userId)) ? { language: account.language } : null;
+      },
+    },
+    // Empty: no /panel button and no owner menu button.
+    panelUrl: ownerPanelUrl(),
   };
 }
 
@@ -163,5 +234,49 @@ export function makeDeleteDeps(): DeleteDeps {
     // A refusal arrives as the exception's message ('admin_account').
     scrub: async (userId) => void must(await admin.rpc('delete_account_service', { p_user: userId })),
     closeAuthUser: closeAuthUser(admin),
+  };
+}
+
+/** The owner-weekly-report function's deps: the report RPCs and the Bot API. */
+export function makeReportDeps(): ReportDeps {
+  const admin = adminClient();
+  const botToken = env('TELEGRAM_BOT_TOKEN');
+
+  const call = async (method: string, payload: unknown): Promise<SendResult> => {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) return { ok: true };
+    const text = await res.text();
+    // The user blocked the bot or never opened it: retrying will not help.
+    const permanent = res.status === 403 || (res.status === 400 && /chat not found/i.test(text));
+    return { ok: false, permanent, detail: `${res.status} ${text}`.slice(0, 500) };
+  };
+
+  return {
+    report: async (weekStart) => (must(await admin.rpc('owner_weekly_report_service', { p_week_start: weekStart })) ?? []) as ReportOwner[],
+    claim: async (ownerId, weekStart) =>
+      must(await admin.rpc('owner_report_claim_service', { p_owner: ownerId, p_week_start: weekStart })) === true,
+    finish: async (ownerId, weekStart, status, detail) =>
+      must(
+        await admin.rpc('owner_report_finish_service', { p_owner: ownerId, p_week_start: weekStart, p_status: status, p_detail: detail ?? null }),
+      ) === true,
+    telegram: {
+      sendReport: (chatId, html, panelUrl, buttonText) =>
+        call('sendMessage', {
+          chat_id: chatId,
+          text: html,
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+          reply_markup: panelUrl ? { inline_keyboard: [[{ text: buttonText, web_app: { url: panelUrl } }]] } : undefined,
+        }),
+      setMenuButton: setChatMenuButton(botToken),
+    },
+    // Empty or not https: the report is still sent, without the button or the
+    // menu button (one log line, reportPanelUrl).
+    panelUrl: reportPanelUrl(ownerPanelUrl()),
+    now: () => new Date(),
   };
 }

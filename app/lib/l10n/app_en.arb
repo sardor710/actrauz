@@ -1963,5 +1963,12 @@
   },
   "withdrawConfirmTitle": "Withdraw this entry?",
   "withdrawConfirmText": "Its unplayed matches become walkovers for the opponents; played matches keep their scores. The players are told.",
-  "withdrawAction": "Withdraw"
+  "withdrawAction": "Withdraw",
+  "miniLandingTitle": "Actra — your sports community",
+  "miniLandingPitch": "Book courts and pitches, join games, find players and register for tournaments in Tashkent, Almaty and Astana.",
+  "miniLandingSoon": "The Actra app is coming soon.",
+  "miniLandingOwners": "Venue owners manage their venue right here. Ask Actra to connect your venue.",
+  "miniSigningIn": "Signing you in…",
+  "miniSignInFailed": "We couldn't sign you in. Try again, or close and reopen the mini app.",
+  "ownerPanelDefaultName": "Venue owner"
 }

@@ -58,6 +58,10 @@ abstract class AuthRepository {
 
   Future<void> signOut();
 
+  /// Ends this device's session only (other devices stay signed in), without
+  /// asking the backend; never throws.
+  Future<void> signOutLocally();
+
   /// Deletes the signed-in player's account (both app stores require it in
   /// the app), then signs out. Throws [AdminAccountException] for an Actra
   /// admin and [SessionInvalidException] when the backend no longer accepts
@@ -108,6 +112,9 @@ class DemoAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  Future<void> signOutLocally() async {}
 
   /// The sample data belongs to this app run and goes with the name, so
   /// deleting is signing out.

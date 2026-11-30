@@ -5789,6 +5789,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdraw'**
   String get withdrawAction;
+
+  /// No description provided for @miniLandingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Actra — your sports community'**
+  String get miniLandingTitle;
+
+  /// No description provided for @miniLandingPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Book courts and pitches, join games, find players and register for tournaments in Tashkent, Almaty and Astana.'**
+  String get miniLandingPitch;
+
+  /// No description provided for @miniLandingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The Actra app is coming soon.'**
+  String get miniLandingSoon;
+
+  /// No description provided for @miniLandingOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue owners manage their venue right here. Ask Actra to connect your venue.'**
+  String get miniLandingOwners;
+
+  /// No description provided for @miniSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing you in…'**
+  String get miniSigningIn;
+
+  /// No description provided for @miniSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t sign you in. Try again, or close and reopen the mini app.'**
+  String get miniSignInFailed;
+
+  /// No description provided for @ownerPanelDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue owner'**
+  String get ownerPanelDefaultName;
 }
 
 class _AppLocalizationsDelegate

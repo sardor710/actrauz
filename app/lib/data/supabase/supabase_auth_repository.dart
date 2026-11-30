@@ -83,6 +83,15 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<void> signOutLocally() async {
+    try {
+      await _client.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      // Nothing to end, or storage failed: there is no session to keep using.
+    }
+  }
+
   /// The `delete-account` edge function scrubs and closes the account, then
   /// bans the auth user; only then is the local session ended. A refusal or a
   /// failed call signs nobody out here; a 401 surfaces as
