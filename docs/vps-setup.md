@@ -6,7 +6,7 @@ on hosted Supabase and stays there. The Android app installs on phones from
 
 | What | Source | Served at (example) |
 |---|---|---|
-| Owner panel (Telegram Mini App for venue owners) | `app/build/owner_panel` (built, not in git) | `https://panel.example.com/` |
+| Owner panel (Telegram Mini App for venue owners) | `panel/` (built output, committed) | `https://panel.example.com/` |
 | Public pages (home, privacy, delete account) | `site/` | `https://example.com/` |
 
 Today the panel is served from the founder's PC by `supabase/scripts/serve-panel.mjs`
@@ -24,21 +24,14 @@ Replace `example.com`, `panel.example.com`, `user` and `VPS_IP` below with your 
 - A domain. Create two DNS **A** records pointing to the VPS IP:
   - `panel.example.com` → `VPS_IP`
   - `example.com` → `VPS_IP` (only if you host `site/` too)
-- On your Windows PC: this repo, Flutter (the build script expects
+- On your Windows PC (only to rebuild the panel): this repo, Flutter (the build script expects
   `D:\lab\flutter\bin`), Node.js, and `supabase/.env` filled in (it is git-ignored
   and never goes to the VPS).
 
-## 2. Build the owner panel (on your PC)
+## 2. The owner panel build is in the repo
 
-```powershell
-cd D:\actra
-node supabase\scripts\deploy.mjs app
-app\tool\build_owner_panel.cmd
-```
-
-`deploy.mjs app` writes `app\env\dev.json` (project URL and anon key) and only
-needs running once, or after those change. The build ends with
-`Owner panel: D:\actra\app\build\owner_panel`.
+`panel/` holds a ready-built owner panel, so the VPS needs no Flutter. Rebuild it
+only when the panel code changes (see section 8).
 
 ## 3. Install Caddy on the VPS
 
@@ -60,21 +53,17 @@ sudo ufw allow 80
 sudo ufw allow 443
 sudo ufw enable
 
-sudo mkdir -p /var/www/actra-panel /var/www/actra-site
-sudo chown -R $USER /var/www/actra-panel /var/www/actra-site
+sudo apt install -y git
 ```
 
-## 4. Upload the files (from your PC)
+## 4. Get the files from GitHub (on the VPS)
 
-Windows 10/11 ships `scp`:
-
-```powershell
-scp -r D:\actra\app\build\owner_panel\* user@VPS_IP:/var/www/actra-panel/
+```bash
+sudo git clone https://github.com/sardor710/actrauz.git /opt/actra
+sudo chmod -R a+rX /opt/actra
 ```
 
-```powershell
-scp -r D:\actra\site\* user@VPS_IP:/var/www/actra-site/
-```
+Caddy serves `/opt/actra/panel` and `/opt/actra/site` straight from the clone.
 
 ## 5. Configure Caddy (on the VPS)
 
@@ -82,7 +71,7 @@ Replace `/etc/caddy/Caddyfile` with:
 
 ```caddyfile
 panel.example.com {
-	root * /var/www/actra-panel
+	root * /opt/actra/panel
 	encode zstd gzip
 	# Single-page app: unknown paths load index.html
 	try_files {path} /index.html
@@ -94,7 +83,7 @@ panel.example.com {
 }
 
 example.com {
-	root * /var/www/actra-site
+	root * /opt/actra/site
 	encode zstd gzip
 	try_files {path} {path}.html
 	file_server
@@ -102,7 +91,7 @@ example.com {
 ```
 
 `no-cache` matches what `serve-panel.mjs` sends: browsers revalidate on each
-open, so owners get a new build as soon as you upload it. `{path}.html` lets
+open, so owners get a new build as soon as you pull it. `{path}.html` lets
 `/privacy` serve `privacy.html`.
 
 ```bash
@@ -155,24 +144,24 @@ and also need the founder's go.
 
 ## 8. Updating the panel later
 
-Rebuild, then replace the files on the VPS. Uploading into a fresh folder and
-swapping it in avoids owners loading a half-copied build:
+On your PC, rebuild (the script also copies the build into `panel/`), then push:
 
 ```powershell
 cd D:\actra
 app\tool\build_owner_panel.cmd
+git add panel
+git commit -m "Rebuild owner panel"
+git push
 ```
 
-```powershell
-scp -r D:\actra\app\build\owner_panel user@VPS_IP:/var/www/actra-panel-new
-```
+On the VPS:
 
 ```bash
-ssh user@VPS_IP 'rm -rf /var/www/actra-panel-old && mv /var/www/actra-panel /var/www/actra-panel-old && mv /var/www/actra-panel-new /var/www/actra-panel'
+sudo git -C /opt/actra pull
 ```
 
 No Caddy reload is needed. The address stays the same, so the bot needs no
-change. To roll back, swap `actra-panel-old` back in.
+change. To roll back: `sudo git -C /opt/actra checkout <older-commit> -- panel`.
 
 ## What does not go on the VPS
 
