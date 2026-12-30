@@ -261,7 +261,8 @@ async function bracket(app, shoot) {
   await app.go('/home');
   await app.setTime(MATCH_DAY);
   await app.go('/tournaments/t1');
-  // The rounds are one block; the category's price, in the cup's own currency, stays out of view.
+  // The sample cup is priced in soum, also in the Kazakh app. For this screen the app was built with both
+  // sample fees (sample_data.dart, cup t1) set to 0; that edit is not kept.
   await app.bringUp('roundQuarterFinals', 205);
   await shoot('bracket');
 }
