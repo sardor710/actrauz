@@ -5,7 +5,7 @@
 ## Progress
 | Status | Wave | Done | Last updated | Next action |
 |---|---|---|---|---|
-| Executing | 6 | 7/8 tasks | 2026-12-30 | Final checks of T8, then show the user; ask about merge/push, later about publishing |
+| Built and checked, waiting for the user | 6 | 8/8 tasks | 2026-12-30 | User looks at the site and decides on merge/push; publishing is a separate yes |
 
 Status values: `Draft – requirement` → `Draft – plan` → `Executing` → `Done` | `Done – partial` | `Blocked`
 Markers: `[ ]` pending · `[~]` in progress · `[x]` done (+evidence) · `[!]` blocked (+reason) · `[-]` dropped
@@ -256,7 +256,10 @@ Evidence: old font and photos and five unused screens removed after a search; pr
   - Ruling: "write to the bot" removed, because the bot answers free text with a fixed message and nobody reads it.
   - Ruling: iPhone strip under the story: same dark colour behind it; not seen on a device.
   - Deferred: the players' game screen says "tomorrow"; old addresses `/#players` and `/#owners` open the top of the opening page; no map without scripts.
-- [ ] Give the user the preview address for their phone. Then ask separately about merging and pushing, and about publishing.
+  - Ruling: the sample tournament fee was set to 0 for the draw screen, which now says "Free"; the Kazakh app would show soum otherwise. The app file is unchanged.
+  - Ruling: tiny or very low windows and old browsers get the calm page without the pinned story.
+  - Measured again after the fixes: menu text over photos at least 12:1 (was 2 to 4); the owners closing text 4.2:1 at its worst spot, 9.6:1 typical. The bot reads the button's link (`venueCommand`).
+- [x] Give the user the preview address for their phone. Then ask separately about merging and pushing, and about publishing.
 
 ## 6. Verification
 - `cd site-tools && npm test` → all pass (A1, A2, A4)

@@ -51,7 +51,7 @@ Actra.add({
     lead: 'That question usually starts a long group chat. With Actra it starts the evening.',
     c1: 'You open the app and a game is close by', p1: 'Venues, free courts and open games in your city, on one screen.', a1: 'The Actra home screen: venues and games nearby',
     c2: 'A court without a single phone call', p2: 'See photos, the address, prices and opening hours. Pick your sport and find the one that suits you.', a2: 'A venue page in Actra: photos, address and prices',
-    c3: 'Pick a time. It’s yours.', p3: 'Mark a free time and confirm the booking.', times: 'Pick a time', picked: '{time}, pay at the venue', a3: 'Choosing a time in Actra: free and taken hours',
+    c3: 'Pick a time. It’s yours.', p3: 'Pick a free slot and confirm the booking.', times: 'Pick a time', picked: '{time}, pay at the venue', a3: 'Choosing a time in Actra: free and taken hours',
     c4: 'Short of players?', p4: 'Open the game to others. They see the time, the place and the level you need, and take a free spot.', a4: 'An open game in Actra: players and free spots',
     c5: 'You know who you’ll face', p5: 'Profiles show a player’s level and how reliable they are. Finding an equal match is easy.', a5: 'A player profile in Actra: level and reliability',
     c6: 'The score outlives the game', p6: 'Record the result. In padel and tennis, a confirmed result moves your rating and your place in the city table.', a6: 'The padel leaderboard in Actra',
