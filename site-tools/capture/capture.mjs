@@ -14,7 +14,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright-core';
 import { App, build, repo, serveApp } from './driver.mjs';
-import { BLOCKED, KAZAKH, LANGS, MATCH_DAY, START, WEEK, WEEK_END } from './sample.mjs';
+import { APP_WEEK, BLOCKED, KAZAKH, LANGS, MATCH_DAY, START, WEEK, WEEK_END } from './sample.mjs';
 
 const run = promisify(execFile);
 const out = path.join(repo, 'site/assets/screens');
@@ -110,6 +110,7 @@ async function captureLanguage(browser, url, lang, screens, tmp) {
       await shoot('tournament');
     }
     // Last, since they move the clock: the week's end, then the finals day.
+    if (want('dashboard')) await bookInApp(app, data);
     if (want('dashboard')) await dashboard(app, data, shoot);
     if (want('bracket')) await bracket(app, shoot);
   } catch (error) {
@@ -194,6 +195,24 @@ async function ownerCalendar(app, data, shoot) {
   await app.closeSheet();
 }
 
+/** Bookings players make in the app, so the dashboard counts both kinds. */
+async function bookInApp(app, data) {
+  for (const [day, time] of APP_WEEK) {
+    // A player may have three bookings ahead, so each is made on its own day.
+    await app.setTime(new Date(Date.parse(START) + day * 864e5 - 4 * 36e5).toISOString());
+    await app.go('/home');
+    await app.go(`/venues/${data.venue}/book/${data.court}`);
+    // The day chips end with the date: Monday is the 5th.
+    // Twice: the list can still show yesterday first and move under the first tap.
+    await app.tap(app.page.getByRole('button', { name: new RegExp(`(^|\\D)${5 + day}$`) }));
+    await app.tap(app.page.getByRole('button', { name: new RegExp(`(^|\\D)${5 + day}$`) }));
+    await app.tap(new RegExp(`^${time}`));
+    await app.tap('continueLabel');
+    await app.tap('confirmBooking');
+    await app.tap('myBookings');
+  }
+}
+
 async function ownerPrices(app, data, shoot) {
   await app.go(`/owner/${data.venue}/settings`);
   await app.tap('pricesTitle');
@@ -242,8 +261,9 @@ async function bracket(app, shoot) {
   await app.go('/home');
   await app.setTime(MATCH_DAY);
   await app.go('/tournaments/t1');
-  // The rounds are one block; its title and the category stay in view above.
-  await app.bringUp('roundQuarterFinals', 248);
+  // The sample cup is priced in soum, also in the Kazakh app. For this screen the app was built with both
+  // sample fees (sample_data.dart, cup t1) set to 0; that edit is not kept.
+  await app.bringUp('roundQuarterFinals', 205);
   await shoot('bracket');
 }
 
