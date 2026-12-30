@@ -16,7 +16,7 @@ Actra.add({
     almaty: 'Almati',
     astana: 'Astana',
     cities: 'Uchta shahar, bitta oʻyin',
-    soon: 'Ilova tez orada chiqadi. Hozircha bot orqali yozing:',
+    soon: 'Ilova tez orada chiqadi. Telegram botimiz:',
     note: 'Ekranlardagi ismlar, maydonlar va narxlar namuna uchun.',
   },
   ru: {
@@ -36,7 +36,7 @@ Actra.add({
     almaty: 'Алматы',
     astana: 'Астана',
     cities: 'Три города, одна игра',
-    soon: 'Приложение скоро выйдет. Пока пишите в бот:',
+    soon: 'Приложение скоро выйдет. Наш бот в Telegram:',
     note: 'Имена, площадки и цены на экранах приведены для примера.',
   },
   kk: {
@@ -56,7 +56,7 @@ Actra.add({
     almaty: 'Алматы',
     astana: 'Астана',
     cities: 'Үш қала, бір ойын',
-    soon: 'Қолданба жақында шығады. Әзірге ботқа жазыңыз:',
+    soon: 'Қолданба жақында шығады. Telegram-дағы ботымыз:',
     note: 'Экрандардағы есімдер, нысандар және бағалар мысал үшін берілген.',
   },
   en: {
@@ -76,7 +76,7 @@ Actra.add({
     almaty: 'Almaty',
     astana: 'Astana',
     cities: 'Three cities, one game',
-    soon: 'The app is coming soon. Until then, write to the bot:',
+    soon: 'The app is coming soon. Our Telegram bot:',
     note: 'Names, venues and prices on the screens are examples.',
   },
 });
