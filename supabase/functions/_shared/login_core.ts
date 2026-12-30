@@ -10,6 +10,8 @@
 
 import { botTexts, pickLanguage } from './bot_texts.ts';
 import type { Language } from './bot_texts.ts';
+import { continueVenueRequest, dropVenueRequest, openVenueRequest, startVenueRequest, venueCommand } from './venue_request_core.ts';
+import type { VenueRequestStore } from './venue_request_core.ts';
 
 export type TokenStatus = 'pending' | 'awaiting_contact' | 'verified' | 'claimed';
 
@@ -90,6 +92,8 @@ export interface Deps {
   telegram: Telegram;
   /** A venue owner: linked to this Telegram account, not deleted, owns a venue. */
   owners: { byTelegram(telegramUserId: number): Promise<{ language: string | null } | null> };
+  /** "Connect my venue" (venue_request_core.ts). */
+  venueRequests: VenueRequestStore;
   /** Where the owner panel (Telegram Mini App) lives. Empty: no panel entry points. */
   panelUrl: string;
   botUsername: string;
@@ -172,7 +176,7 @@ export async function claimLogin(deps: Deps, input: { token?: string; pollSecret
 export interface TelegramUpdate {
   message?: {
     chat: { id: number; type: string };
-    from?: { id: number; language_code?: string };
+    from?: { id: number; language_code?: string; username?: string };
     text?: string;
     contact?: { phone_number: string; user_id?: number };
   };
@@ -237,6 +241,16 @@ export async function handleUpdate(deps: Deps, update: TelegramUpdate): Promise<
 
   if (/^\/panel(@\w+)?(\s|$)/.test(message.text ?? '')) return offerPanel(deps, chatId, senderId, fallback, true);
 
+  const venue = venueCommand(message.text);
+  if (venue !== null) {
+    return startVenueRequest(deps, {
+      chatId,
+      userId: senderId,
+      username: message.from.username,
+      language: venue ? pickLanguage(venue) : fallback,
+    });
+  }
+
   if (message.text?.startsWith('/start')) {
     const token = message.text.split(/\s+/)[1];
     if (!token) return offerPanel(deps, chatId, senderId, fallback, false);
@@ -250,8 +264,13 @@ export async function handleUpdate(deps: Deps, update: TelegramUpdate): Promise<
     }))) {
       return deps.telegram.sendMessage(chatId, botTexts[row?.language ?? fallback].linkExpired, removeKeyboard);
     }
+    await dropVenueRequest(deps, senderId);
     return deps.telegram.sendMessage(chatId, botTexts[row.language].askContact, shareContactKeyboard(row.language));
   }
+
+  // Before the sign-in: a phone shared for a venue must not confirm one.
+  const request = await openVenueRequest(deps, senderId);
+  if (request) return continueVenueRequest(deps, request, message);
 
   const waiting = await deps.tokens.findAwaiting(senderId, now.toISOString());
   const language = waiting?.language ?? fallback;

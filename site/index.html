@@ -187,7 +187,7 @@ footer .todo{color:var(--deep);border-color:var(--green);padding:.4rem .8rem}
 <h2 data-t="ownersTitle"></h2>
 <p class="pitch" data-t="ownersText"></p>
 <ul id="ownerList"></ul>
-<div class="ask"><p data-t="ownersAsk"></p><span data-contact="btn lime"></span></div>
+<div class="ask"><p data-t="ownersAsk"></p><a class="btn lime" id="connect" data-t="connect"></a></div>
 </div>
 <div class="cal">
 <h3 data-t="calTitle"></h3>
@@ -213,7 +213,7 @@ footer .todo{color:var(--deep);border-color:var(--green);padding:.4rem .8rem}
 
 <script>
 (function(){
-// Public contact shown to venue owners and in the footer, e.g. {text:'@name', href:'https://t.me/name'}.
+// Public contact in the footer, e.g. {text:'@name', href:'https://t.me/name'}.
 var CONTACT={text:'@actraapp',href:'https://t.me/actraapp'};
 var T={
 en:{title:'Actra: book courts, join games, find players',desc:'Book courts, join games and find players in Tashkent, Almaty and Astana.',
@@ -223,7 +223,7 @@ sports:['Football','Padel','Tennis','Basketball','Volleyball'],padel:'Padel',pla
 feats:[['Book courts and pitches','Browse venues in your city, see free times and book in a few taps.'],['Join games','Open games show the sport, time, place and the level of players needed. Join one, or host your own.'],['Game Requests','Looking for players? Post a request and let others answer.'],['Tournaments','Register with a partner. If a category is full, join the waitlist.'],['Levels and reliability','Play with people of a similar level. A reliability score rewards players who show up.']],
 tgTitle:'Sign in with Telegram',tgText:'There are no passwords. You share your phone number with the Actra bot on Telegram and come back to the app. No ads, and we do not sell your data.',
 ownersTitle:'Your venue’s whole day in one calendar',ownersText:'Bookings from the app and the ones you take yourself sit side by side, so the same hour is never sold twice.',
-owners:['Add walk-in and phone bookings','Close a court for any time you need','Set your own hours and prices','Manage it all from Telegram'],ownersAsk:'To connect your venue, write to Actra.',
+owners:['Add walk-in and phone bookings','Close a court for any time you need','Set your own hours and prices','Manage it all from Telegram'],ownersAsk:'Answer three short questions in Telegram and we will contact you.',connect:'Connect my venue',
 calTitle:'Booking calendar',court1:'Court 1',court2:'Court 2',evApp:'Booked in the app',evWalk:'Walk-in or phone',evOff:'Blocked',privacy:'Privacy policy',del:'Delete your account',todo:'Contact goes here'},
 ru:{title:'Actra: бронь кортов, игры и партнёры',desc:'Бронируйте корты, играйте и находите партнёров в Ташкенте, Алматы и Астане.',
 h1:'Найдите корт. Найдите свою игру.',pitch:'Бронируйте корты и поля, присоединяйтесь к играм и находите партнёров в Ташкенте, Алматы и Астане.',soon:'Приложение Actra скоро появится.',
@@ -232,7 +232,7 @@ sports:['Футбол','Падел','Теннис','Баскетбол','Вол�
 feats:[['Бронь кортов и полей','Смотрите площадки в своём городе, свободное время и бронируйте в несколько касаний.'],['Открытые игры','В каждой игре указаны вид спорта, время, место и нужный уровень. Присоединяйтесь или создайте свою.'],['Заявки на игру','Не хватает игроков? Опубликуйте заявку, и другие откликнутся.'],['Турниры','Регистрируйтесь с партнёром. Если в категории нет мест, вставайте в лист ожидания.'],['Уровни и надёжность','Играйте с теми, кто близок вам по уровню. Рейтинг надёжности поощряет тех, кто приходит на игры.']],
 tgTitle:'Вход через Telegram',tgText:'Паролей нет. Вы отправляете свой номер телефона боту Actra в Telegram и возвращаетесь в приложение. Без рекламы, и мы не продаём ваши данные.',
 ownersTitle:'Весь день вашей площадки в одном календаре',ownersText:'Брони из приложения и те, что вы принимаете сами, стоят рядом, поэтому один и тот же час не продать дважды.',
-owners:['Добавляйте брони на месте и по телефону','Закрывайте корт на любое нужное время','Задавайте свои часы работы и цены','Управляйте всем прямо в Telegram'],ownersAsk:'Чтобы подключить площадку, напишите Actra.',
+owners:['Добавляйте брони на месте и по телефону','Закрывайте корт на любое нужное время','Задавайте свои часы работы и цены','Управляйте всем прямо в Telegram'],ownersAsk:'Ответьте на три коротких вопроса в Telegram, и мы свяжемся с вами.',connect:'Подключить площадку',
 calTitle:'Календарь броней',court1:'Корт 1',court2:'Корт 2',evApp:'Бронь из приложения',evWalk:'На месте или по телефону',evOff:'Закрыто',privacy:'Политика конфиденциальности',del:'Удаление аккаунта',todo:'Здесь будет контакт'},
 uz:{title:'Actra: kort band qiling, oʻynang, sherik toping',desc:'Toshkent, Almati va Astanada maydon band qiling, oʻynang, sherik toping.',
 h1:'Kort toping. Oʻz oʻyiningizni toping.',pitch:'Toshkent, Almati va Astanada kort va maydonlarni band qiling, oʻyinlarga qoʻshiling va sherik toping.',soon:'Actra ilovasi tez orada chiqadi.',
@@ -241,7 +241,7 @@ sports:['Futbol','Padel','Tennis','Basketbol','Voleybol'],padel:'Padel',playersT
 feats:[['Kort va maydonlarni band qilish','Shahringizdagi maydonlarni koʻring, boʻsh vaqtni tanlang va bir necha bosishda band qiling.'],['Oʻyinlarga qoʻshilish','Ochiq oʻyinlarda sport turi, vaqt, joy va kerakli daraja koʻrsatilgan. Oʻyinga qoʻshiling yoki oʻzingiznikini yarating.'],['Oʻyin eʼlonlari','Oʻyinchi yetmayaptimi? Eʼlon joylang, boshqalar javob beradi.'],['Turnirlar','Sherik bilan roʻyxatdan oʻting. Toifada joy qolmagan boʻlsa, kutish roʻyxatiga yoziling.'],['Daraja va ishonchlilik','Oʻzingizga yaqin darajadagi oʻyinchilar bilan oʻynang. Ishonchlilik bahosi oʻyinga kelib turadiganlarni ragʻbatlantiradi.']],
 tgTitle:'Telegram orqali kirish',tgText:'Parollar yoʻq. Telefon raqamingizni Telegramdagi Actra botiga yuborasiz va ilovaga qaytasiz. Reklama yoʻq, maʼlumotlaringizni sotmaymiz.',
 ownersTitle:'Maydoningizning butun kuni bitta taqvimda',ownersText:'Ilovadan kelgan va oʻzingiz qabul qilgan bronlar yonma-yon turadi, shuning uchun bir soat ikki marta sotilmaydi.',
-owners:['Joyida va telefon orqali qilingan bronlarni qoʻshing','Kortni kerakli vaqtga yoping','Ish vaqti va narxlarni oʻzingiz belgilang','Hammasini Telegramda boshqaring'],ownersAsk:'Maydoningizni ulash uchun Actraga yozing.',
+owners:['Joyida va telefon orqali qilingan bronlarni qoʻshing','Kortni kerakli vaqtga yoping','Ish vaqti va narxlarni oʻzingiz belgilang','Hammasini Telegramda boshqaring'],ownersAsk:'Telegramda uchta qisqa savolga javob bering, biz siz bilan bogʻlanamiz.',connect:'Maydonimni ulash',
 calTitle:'Bronlar taqvimi',court1:'Kort 1',court2:'Kort 2',evApp:'Ilovadan bron',evWalk:'Joyida yoki telefon orqali',evOff:'Yopilgan',privacy:'Maxfiylik siyosati',del:'Akkauntni oʻchirish',todo:'Bu yerda aloqa boʻladi'},
 kk:{title:'Actra: алаң брондаңыз, ойнаңыз, серіктес табыңыз',desc:'Ташкент, Алматы және Астанада корт брондаңыз, ойнаңыз, серіктес табыңыз.',
 h1:'Алаң табыңыз. Өз ойыныңызды табыңыз.',pitch:'Ташкентте, Алматыда және Астанада корттар мен алаңдарды брондаңыз, ойындарға қосылыңыз, серіктес табыңыз.',soon:'Actra қолданбасы жақында шығады.',
@@ -250,7 +250,7 @@ sports:['Футбол','Падел','Теннис','Баскетбол','Вол�
 feats:[['Корттар мен алаңдарды брондау','Қаладағы нысандарды қарап, бос уақытты таңдап, бірнеше басуда брондаңыз.'],['Ойындарға қосылу','Ашық ойындарда спорт түрі, уақыты, орны және қажетті деңгей көрсетіледі. Ойынға қосылыңыз немесе өз ойыныңызды жасаңыз.'],['Ойын өтінімдері','Ойыншы жетпей жатыр ма? Өтінім жариялаңыз, басқалар жауап береді.'],['Турнирлер','Серіктеспен тіркеліңіз. Санатта орын болмаса, күту тізіміне жазылыңыз.'],['Деңгей және сенімділік','Деңгейі жақын ойыншылармен ойнаңыз. Сенімділік көрсеткіші ойынға келіп жүретін ойыншыларды ынталандырады.']],
 tgTitle:'Telegram арқылы кіру',tgText:'Құпиясөздер жоқ. Телефон нөміріңізді Telegram-дағы Actra ботына жібересіз де, қолданбаға қайтасыз. Жарнама жоқ, деректеріңізді сатпаймыз.',
 ownersTitle:'Нысаныңыздың бүкіл күні бір күнтізбеде',ownersText:'Қолданбадан түскен және өзіңіз қабылдаған брондаулар қатар тұрады, сондықтан бір сағат екі рет сатылмайды.',
-owners:['Орнында және телефонмен жасалған брондауларды қосыңыз','Алаңды қажет уақытқа жабыңыз','Жұмыс уақыты мен бағаны өзіңіз белгілеңіз','Барлығын Telegram-да басқарыңыз'],ownersAsk:'Нысаныңызды қосу үшін Actra-ға жазыңыз.',
+owners:['Орнында және телефонмен жасалған брондауларды қосыңыз','Алаңды қажет уақытқа жабыңыз','Жұмыс уақыты мен бағаны өзіңіз белгілеңіз','Барлығын Telegram-да басқарыңыз'],ownersAsk:'Telegram-да үш қысқа сұраққа жауап беріңіз, біз сізбен байланысамыз.',connect:'Нысанымды қосу',
 calTitle:'Брондау күнтізбесі',court1:'1-алаң',court2:'2-алаң',evApp:'Қолданба',evWalk:'Келген немесе телефон арқылы',evOff:'Жабылған',privacy:'Құпиялылық саясаты',del:'Аккаунтты жою',todo:'Байланыс осында болады'}
 };
 var $=function(s){return [].slice.call(document.querySelectorAll(s))},id=function(x){return document.getElementById(x)};
@@ -275,6 +275,8 @@ var k;
 if(CONTACT){k=el('a',CONTACT.text);k.href=CONTACT.href;k.className=e.getAttribute('data-contact')}
 else{k=el('span',t.todo);k.className='todo'}
 fill(e,[k])});
+// Opens the bot at its venue questions, in the language of this page.
+id('connect').href='https://t.me/actraapp?start=venue_'+c;
 $('#langs a').forEach(function(a){a.setAttribute('aria-current',a.getAttribute('data-l')===c?'true':'false')});
 sum();
 }

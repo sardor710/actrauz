@@ -67,6 +67,15 @@ beforeEach(() => {
       setMenuButton: async (chatId, text, url) => void menus.push({ chatId, text, url }),
     },
     owners: { byTelegram: async (id) => owners.get(id) ?? null },
+    // No venue requests here: see venue_request_core.test.ts.
+    venueRequests: {
+      start: async () => {},
+      findOpen: async () => null,
+      advance: async () => null,
+      cancel: async () => {},
+      countSent: async () => 0,
+      admins: async () => [],
+    },
     panelUrl: 'https://panel.example/owner',
   };
 });
@@ -248,7 +257,7 @@ test('every bot text exists in all four languages', () => {
   const keys = Object.keys(botTexts.en).sort();
   for (const language of ['uz', 'ru', 'kk'] as const) {
     assert.deepEqual(Object.keys(botTexts[language]).sort(), keys);
-    for (const key of keys) assert.ok((botTexts[language] as any)[key].trim().length > 0, `${language}.${key}`);
+    for (const key of keys) assert.ok([(botTexts[language] as any)[key]].flat().every((t: string) => t.trim().length > 0), `${language}.${key}`);
   }
 });
 

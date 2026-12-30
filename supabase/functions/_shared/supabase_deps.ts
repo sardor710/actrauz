@@ -9,7 +9,9 @@ import { authUserFor } from './login_core.ts';
 import type { AuthAccounts, Deps, LoginToken, TokenStatus } from './login_core.ts';
 import { closedAuthUser } from './delete_account_core.ts';
 import type { DeleteDeps } from './delete_account_core.ts';
+import { pickLanguage } from './bot_texts.ts';
 import type { Language } from './bot_texts.ts';
+import type { VenueRequest } from './venue_request_core.ts';
 import type { WebAppDeps } from './webapp_login_core.ts';
 import { reportPanelUrl } from './owner_report_core.ts';
 import type { ReportDeps, ReportOwner, SendResult } from './owner_report_core.ts';
@@ -216,6 +218,57 @@ export function makeDeps(): Deps {
       byTelegram: async (telegramUserId: number) => {
         const account = await findAccount(telegramUserId);
         return account && (await hasVenue(account.userId)) ? { language: account.language } : null;
+      },
+    },
+    venueRequests: {
+      start: async (row) => {
+        must(await admin.from('venue_requests').delete().eq('telegram_user_id', row.telegram_user_id).neq('step', 'sent'));
+        must(await admin.from('venue_requests').insert(row));
+      },
+      findOpen: async (telegramUserId, sinceIso) =>
+        must(
+          await admin
+            .from('venue_requests')
+            .select('*')
+            .eq('telegram_user_id', telegramUserId)
+            .neq('step', 'sent')
+            .gt('updated_at', sinceIso)
+            .maybeSingle(),
+        ) as VenueRequest | null,
+      advance: async (id, from, patch) =>
+        must(
+          await admin
+            .from('venue_requests')
+            .update({ ...patch, updated_at: new Date().toISOString() })
+            .eq('id', id)
+            .eq('step', from)
+            .select('*')
+            .maybeSingle(),
+        ) as VenueRequest | null,
+      cancel: async (telegramUserId) =>
+        void must(await admin.from('venue_requests').delete().eq('telegram_user_id', telegramUserId).neq('step', 'sent')),
+      countSent: async (telegramUserId, sinceIso) => {
+        const { count, error } = await admin
+          .from('venue_requests')
+          .select('id', { count: 'exact', head: true })
+          .eq('telegram_user_id', telegramUserId)
+          .eq('step', 'sent')
+          .gt('sent_at', sinceIso);
+        if (error) throw new Error(error.message);
+        return count ?? 0;
+      },
+      admins: async () => {
+        const ids = (must(await admin.from('app_admins').select('user_id')) ?? []).map((r) => r.user_id as string);
+        const rows = must(
+          await admin
+            .from('profile_contacts')
+            .select('telegram_user_id, profiles!inner(language, deleted_at)')
+            .in('user_id', ids)
+            .not('telegram_user_id', 'is', null)
+            .is('profiles.deleted_at', null),
+        ) as unknown as { telegram_user_id: number; profiles: { language: string | null } }[];
+        // A private chat with the bot has the person's own id.
+        return rows.map((r) => ({ chatId: r.telegram_user_id, language: pickLanguage(r.profiles.language) }));
       },
     },
     // Empty: no /panel button and no owner menu button.
