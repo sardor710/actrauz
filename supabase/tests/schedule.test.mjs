@@ -89,8 +89,8 @@ async function venue({ open = 7 * 60, close = 23 * 60, courts = 2 } = {}) {
 }
 
 /** A tournament (organised by `organizer`) at the venue, or without one. */
-async function tournament(venueId = null) {
-  const t = await addTournament(pool, { venueId, startsOn: day, endsOn: day2 });
+async function tournament(venueId = null, { startsOn = day, endsOn = day2 } = {}) {
+  const t = await addTournament(pool, { venueId, startsOn, endsOn });
   await pool.query(`insert into tournament_organizers (tournament_id, user_id) values ($1, $2)`, [t, organizer]);
   return t;
 }
@@ -512,7 +512,9 @@ test('redo releases blocks', async () => {
 
 test('the public calls', async () => {
   const { venueId, courts } = await venue({ open: 9 * 60, close: 23 * 60 });
-  const t = await tournament(venueId);
+  // The public wrappers use the real clock, so this day must lie ahead of today.
+  const day = new Date(Date.now() + 8 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const t = await tournament(venueId, { startsOn: day, endsOn: day });
   const { cat } = await published(t, { n: 4 });
   const [m] = await knockout(cat, 1);
 
