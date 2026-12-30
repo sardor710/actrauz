@@ -57,6 +57,11 @@ export const WEEK = [
   [5, '08:30'], [5, '10:00'], [5, '11:30'], [5, '14:30'], [5, '16:00'], [5, '17:30'], [5, '19:00'],
   [6, '10:00'], [6, '11:30'], [6, '13:00'], [6, '16:00'], [6, '17:30'],
 ];
+/** Booked by players in the app after the calendar screens are taken. */
+export const APP_WEEK = [
+  [1, '10:00'], [1, '13:00'], [2, '11:30'], [2, '16:00'], [3, '11:30'], [3, '14:30'],
+  [4, '08:30'], [4, '13:00'], [5, '13:00'], [5, '20:30'], [6, '14:30'], [6, '19:00'],
+];
 /** Closed by the owner, so the calendar shows all three states. */
 export const BLOCKED = [3, '10:00'];
 
