@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actra владельцам площадок: весь день в одном календаре</title>
+<meta name="description" content="Брони, цены и часы работы в одном календаре. Подключите площадку к Actra.">
+<meta name="theme-color" content="#06263b">
+<meta property="og:title" content="Actra владельцам площадок: весь день в одном календаре">
+<meta property="og:description" content="Брони, цены и часы работы в одном календаре. Подключите площадку к Actra.">
+<meta property="og:image" content="https://actra.uz/assets/photos/hero-1800.webp">
+<meta property="og:url" content="https://actra.uz/owners">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="assets/fonts/Onest.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Before the first paint: choose the language, and hide the Russian text of a page that will not be Russian.
+(function(d,L){var h=location.hash.slice(1),s,n=(navigator.language||'').slice(0,2).toLowerCase();try{s=localStorage.getItem('actra-lang')}catch(e){}
+d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d.lang==='ru'?'js':'js wait';setTimeout(function(){d.classList.remove('wait')},1000)})(document.documentElement,['uz','ru','kk','en'])
+</script>
+<link rel="stylesheet" href="assets/css/base.css">
+</head>
+<body>
+<a class="skip" href="#content" data-t="skip">Перейти к содержанию</a>
+<header class="head">
+<div class="wrap">
+<a class="word" href="/" data-page="home">Actra</a>
+<button id="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню" data-t-label="menu"><i></i><i></i></button>
+<nav id="menu" aria-label="Страницы" data-t-label="pages">
+<ul class="pages">
+<li><a href="players" data-page="players" data-t="players">Игрокам</a></li>
+<li><a href="owners" data-page="owners" data-t="owners" aria-current="page">Владельцам площадок</a></li>
+<li><a href="about" data-page="about" data-t="about">О нас</a></li>
+</ul>
+<ul class="langs" aria-label="Язык" data-t-label="langs">
+<li><a href="#uz" data-lang="uz" lang="uz" aria-label="UZ, Oʻzbekcha">UZ</a></li>
+<li><a href="#ru" data-lang="ru" lang="ru" aria-label="RU, Русский">RU</a></li>
+<li><a href="#kk" data-lang="kk" lang="kk" aria-label="KK, Қазақша">KK</a></li>
+<li><a href="#en" data-lang="en" lang="en" aria-label="EN, English">EN</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="content">
+<div class="wrap" style="padding-block:9rem">
+<h1 data-t="h1">Весь день в одном календаре</h1>
+<a class="btn" data-bot="venue" href="https://t.me/actraapp?start=venue_ru" data-t="connect">Подключить площадку</a>
+</div>
+</main>
+<footer class="foot">
+<div class="wrap">
+<a class="word" href="/" data-page="home">Actra</a>
+<a href="https://t.me/actraapp">@actraapp</a>
+<a href="privacy.html" data-doc data-t="privacy">Политика конфиденциальности</a>
+<a href="delete-account.html" data-doc data-t="del">Удаление аккаунта</a>
+</div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/i18n/common.js"></script>
+<script src="assets/i18n/owners.js"></script>
+<script src="assets/js/nav.js"></script>
+</body>
+</html>

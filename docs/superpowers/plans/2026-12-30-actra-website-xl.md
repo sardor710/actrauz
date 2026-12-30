@@ -5,7 +5,7 @@
 ## Progress
 | Status | Wave | Done | Last updated | Next action |
 |---|---|---|---|---|
-| Executing | 1 | 0/8 tasks | 2026-12-30 | T1 foundation and the T2 probe |
+| Executing | 2 | 1/8 tasks | 2026-12-30 | T2 app screens (helper, branch `website-screens`) and T3 photos |
 
 Status values: `Draft – requirement` → `Draft – plan` → `Executing` → `Done` | `Done – partial` | `Blocked`
 Markers: `[ ]` pending · `[~]` in progress · `[x]` done (+evidence) · `[!]` blocked (+reason) · `[-]` dropped
@@ -180,13 +180,15 @@ Waves (at most 2 parallel units, separate files; parallel agents use their own w
 - Tests: one browser test file per page, `site-tools/test/<page>.browser.mjs`, with shared helpers in `test/helpers.mjs`. Commands: `npm test` (static), `npm run test:browser [page]`, `test:weight`, `test:a11y`.
 
 - [x] Create the worktree. Evidence: `D:/actra/.worktrees/website`, branch `website` from cbadb9a.
-- [ ] Write `site-tools/test/static.test.mjs`: every `data-t` key exists and is non-empty in four languages; no unused keys; every local `href`/`src` exists; header and footer are identical on all four pages; no resource loaded from another server (links to `t.me/actraapp` and the share tags `og:url`, `og:image` are allowed); every character in the texts exists in the font; no "Playo", "Hudle", "Playtomic" or "PlaySpots" in `site/`. Run → fails, files missing.
-- [ ] Write `serve.mjs`, `test/helpers.mjs` and `test/shell.browser.mjs`: review-focus 1 and 2; `/players#uz` never shows a Russian word, checked from the first painted frame; `/#ru`, `/#uz`, `/#kk`, `/#en` open in that language; language switch keeps the page; mobile menu opens, closes with Escape and returns focus; menu marks the current page. Run → fails.
-- [ ] Write `test:weight` (bytes for the first view, other servers contacted) and `test:a11y` (axe on all pages in four languages). Verify: each reports a failure on a deliberately bad test page.
-- [ ] Add the Onest variable font as subset `site/assets/fonts/Onest.woff2` (Latin, Cyrillic, Kazakh, `ʻ ʼ`) with its licence. Verify: at most 90 KB, character test passes.
-- [ ] Build `base.css` (tokens above, type scale, buttons, focus style, menu, footer), `i18n.js`, `nav.js`, `common.js`, and the four page shells `index.html`, `players.html`, `owners.html`, `about.html` with title, description and share image. Privacy and account-deletion pages stay unchanged.
-- [ ] Turn on page transitions with `@view-transition { navigation: auto }`; the wordmark and menu stay still while the page changes.
-- [ ] Verify: all four test commands pass. Commit.
+- [x] Write `site-tools/test/static.test.mjs`: every `data-t` key exists and is non-empty in four languages; no unused keys; every local `href`/`src` exists; header and footer are identical on all four pages; no resource loaded from another server (links to `t.me/actraapp` and the share tags `og:url`, `og:image` are allowed); every character in the texts exists in the font; no "Playo", "Hudle", "Playtomic" or "PlaySpots" in `site/`. Run → fails, files missing.
+- [x] Write `serve.mjs`, `test/helpers.mjs` and `test/shell.browser.mjs`: review-focus 1 and 2; `/players#uz` never shows a Russian word, checked from the first painted frame; `/#ru`, `/#uz`, `/#kk`, `/#en` open in that language; language switch keeps the page; mobile menu opens, closes with Escape and returns focus; menu marks the current page. Run → fails.
+- [x] Write `test:weight` (bytes for the first view, other servers contacted) and `test:a11y` (axe on all pages in four languages). Verify: each reports a failure on a deliberately bad test page.
+- [x] Add the Onest variable font as subset `site/assets/fonts/Onest.woff2` (Latin, Cyrillic, Kazakh, `ʻ ʼ`) with its licence. Verify: at most 90 KB, character test passes.
+- [x] Build `base.css` (tokens above, type scale, buttons, focus style, menu, footer), `i18n.js`, `nav.js`, `common.js`, and the four page shells `index.html`, `players.html`, `owners.html`, `about.html` with title, description and share image. Privacy and account-deletion pages stay unchanged.
+- [x] Turn on page transitions with `@view-transition { navigation: auto }`; the wordmark and menu stay still while the page changes.
+- [x] Verify: all four test commands pass. Commit.
+- Evidence: static 16/16, shell 11/11, tools 2/2 (both checks proven to fail on a bad page), accessibility clean on 4 pages × 4 languages, 49 KB per shell page, Onest 33 KB.
+- Ruling: privacy and deletion links carry the language with `data-doc`, menu links with `data-page`, always as `#<lang>`, so the language also survives blocked storage.
 
 ### T2 — App screens (wave 2, M2)
 **Produces:** `site/assets/screens/<lang>/<name>.webp`, 780×1688, at most 70 KB each. Names: `home`, `venues`, `venue`, `slots`, `summary`, `game`, `request`, `profile`, `score`, `leaderboard`, `tournament`, `bracket`, `calendar`, `walkin`, `prices`, `dashboard`.
