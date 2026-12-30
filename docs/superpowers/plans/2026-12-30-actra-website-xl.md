@@ -5,7 +5,7 @@
 ## Progress
 | Status | Wave | Done | Last updated | Next action |
 |---|---|---|---|---|
-| Executing | 2 | 1/8 tasks | 2026-12-30 | T2 app screens (helper, branch `website-screens`) and T3 photos |
+| Executing | 2–3 | 2/8 tasks | 2026-12-30 | T2 app screens (helper, branch `website-screens`) and T3 photos |
 
 Status values: `Draft – requirement` → `Draft – plan` → `Executing` → `Done` | `Done – partial` | `Blocked`
 Markers: `[ ]` pending · `[~]` in progress · `[x]` done (+evidence) · `[!]` blocked (+reason) · `[-]` dropped
@@ -204,9 +204,11 @@ Waves (at most 2 parallel units, separate files; parallel agents use their own w
 ### T3 — Photos (wave 2, M3)
 **Produces:** `site/assets/photos/{hero,sunset-court,floodlights,five-a-side,racket,venue-morning,courts-above,city-night}.webp`, each in widths 800 and 1800 (`-800`, `-1800`), at most 90 KB and 260 KB.
 
-- [ ] Reuse suitable photos already in the project first; then choose from Unsplash. Take only photos under the free Unsplash licence, never Unsplash+. Reject: visible brand logos, faces of children, badminton shown as padel, snow or palm trees that do not fit the region.
-- [ ] Give all photos one common colour grade so they look like one shoot.
-- [ ] List file, photo address, photographer and licence in `CREDITS.md`. `test/photos.test.mjs`: every photo is listed. Commit.
+- [x] Reuse suitable photos already in the project first; then choose from Unsplash. Take only photos under the free Unsplash licence, never Unsplash+. Reject: visible brand logos, faces of children, badminton shown as padel, snow or palm trees that do not fit the region.
+- [x] Give all photos one common colour grade so they look like one shoot.
+- [x] List file, photo address, photographer and licence in `CREDITS.md`. `test/photos.test.mjs`: every photo is listed. Commit.
+- Evidence: 10 photos in two widths, `photos.test.mjs` passes, 2.2 MB downloaded, every one checked as free licence.
+- Ruling: `net` replaces `racket` (racket photos show brand logos), and `tashkent`, `almaty`, `astana` replace `city-night`, because the opening page and About need the real cities. Unsplash names no place for the Tashkent photo; the user should confirm it at the About step.
 
 ### T4 — Players story (wave 3, M4)
 **Produces:** `story.js` — reads `[data-story]` with `[data-chapter]` sections, each holding one `<figure>`; builds `.stage` with the pinned phone; sets `data-active="<index>"` on the story and `--p` (0–1) on each chapter. Adds nothing when animations are off.
