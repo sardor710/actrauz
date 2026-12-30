@@ -1,0 +1,13 @@
+/* Pick a time */
+#times{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+#times button{min-width:4.6rem;min-height:2.9rem;padding:0 .9rem;border:1.5px solid #8fa6b2;border-radius:.8rem;background:rgba(4,26,41,.55);color:var(--chalk);font:700 1.02rem Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .2s,color .2s,transform .3s var(--ease)}
+#times button:hover:not(:disabled){border-color:var(--chalk)}
+#times button:active:not(:disabled){transform:scale(.95)}
+#times button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#04140b}
+#times button:disabled{opacity:.5;text-decoration:line-through;cursor:default}
+.say #picked{margin-top:.8rem;font-weight:700;color:var(--chalk);font-variant-numeric:tabular-nums}
+@media (orientation:portrait){#times{margin-top:.8rem;gap:.4rem}#times button{min-width:min-content;flex:1 1 3rem;padding:0}.say #picked{margin-top:.5rem}}
+@media (max-height:30rem){#times{margin-top:.6rem}.say #picked{margin-top:.4rem}}
+/* On wide screens the player stands clear of the headline */
+@media (min-aspect-ratio:1/1){.open>img{transform:scale(1.32);transform-origin:0 62%}}
+@media (max-height:30rem) and (orientation:landscape){.live .say{width:min(50%,40rem)}.live .say h2{font-size:1.6rem}.live .say p{margin-top:.5rem;line-height:1.4}.live .when{margin-bottom:.3rem}#times button{min-height:2.5rem;min-width:4.2rem;padding:0 .6rem}}

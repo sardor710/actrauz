@@ -1,0 +1,57 @@
+.open h1{max-width:14ch;font-size:clamp(2.5rem,min(7.4vw,13vh),6.8rem)}
+
+/* Six messages become one game */
+.talk{background:var(--deep)}
+.pin{display:grid;gap:2.5rem;padding-block:5rem}
+.pin h2{font-size:clamp(1.9rem,min(4.6vw,10vh),4.4rem);max-width:13ch}
+.bubbles{display:grid;gap:.6rem}
+.bubbles li{width:fit-content;max-width:88%;padding:.7rem 1.15rem;border-radius:1.3rem 1.3rem 1.3rem .3rem;background:#17384d;font-weight:550;font-size:1.08rem;line-height:1.35}
+.bubbles li:nth-child(even){margin-left:auto;border-radius:1.3rem 1.3rem .3rem 1.3rem;background:#e4ecea;color:var(--ink)}
+.game{display:grid;gap:.2rem;margin-top:1.5rem;padding:1.4rem 1.6rem;border-radius:1.4rem;background:var(--green);color:#04140b;line-height:1.25}
+.game b{font-size:clamp(1.3rem,2.2vw,1.8rem);font-weight:800;letter-spacing:-.03em}
+.game span{font-weight:650}
+.live.talk{height:320vh}
+.live .pin{position:sticky;top:0;height:100vh;height:100svh;grid-template-columns:1.1fr 1fr;align-items:center;padding-block:var(--bar) 0}
+.live .chat{position:relative}
+.live .bubbles li{--a:clamp(0,calc((var(--s,0) - var(--i)*.09)*14),1);--c:clamp(0,calc((var(--s,0) - .68)*7),1);opacity:calc(var(--a)*(1 - var(--c)));transform:translate3d(0,calc((1 - var(--a))*2rem + var(--c)*(2.5 - var(--i))*3.2rem),0) scale(calc(1 - .35*var(--c)))}
+.live .bubbles li:first-child{--a:1}
+.live .game{--g:clamp(0,calc((var(--s,0) - .8)*9),1);position:absolute;inset:50% 0 auto;margin:0;opacity:var(--g);transform:translateY(-50%) scale(calc(.8 + .2*var(--g)))}
+@media (orientation:portrait){.live .pin{grid-template-columns:1fr;align-content:center;gap:2rem}.pin .lead{margin-top:1rem;font-size:1.05rem}.bubbles li{font-size:1rem;padding:.55rem 1rem}}
+@media (max-height:30rem){.live .bubbles{gap:.3rem}.bubbles li{padding:.3rem .9rem;font-size:.95rem}.pin .lead{margin-top:.8rem;font-size:1rem}}
+
+/* The three cities where they really lie; no borders */
+.map{height:min(70vh,34rem);width:100%;overflow:visible;margin-block:4rem 1rem}
+.map:not(.stage *) .city circle{fill:var(--chalk)}.map:not(.stage *) .city text{fill:var(--chalk)}
+.stage .map{position:absolute;margin:0;left:54%;top:calc(var(--bar) + 2rem);height:calc(100svh - var(--bar) - 4rem);width:min(40%,44rem);overflow:visible}
+.photos::after{background:linear-gradient(90deg,rgba(4,26,41,.88),rgba(4,26,41,.66) 60%,rgba(4,26,41,.62))}
+.route{fill:none;stroke:var(--lime);stroke-width:8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc(var(--s,1)*1.35 - .25),1))}
+.city circle{fill:#5d7787;transform-box:fill-box;transform-origin:center;transition:fill .4s,transform .5s var(--ease)}
+.city text{fill:#d9e4ea;font:750 30px Onest,system-ui,sans-serif;letter-spacing:-.03em;transition:fill .4s}
+[data-active="0"] .city:nth-of-type(1) circle,[data-active="1"] .city:nth-of-type(2) circle,[data-active="2"] .city:nth-of-type(3) circle{fill:var(--chalk);transform:scale(1.9)}
+[data-active="0"] .city:nth-of-type(1) text,[data-active="1"] .city:nth-of-type(2) text,[data-active="2"] .city:nth-of-type(3) text{fill:var(--chalk)}
+.say h2{font-size:clamp(2.4rem,min(7vw,14vh),6.6rem)}
+.chapter figure img{width:100%;aspect-ratio:3/2;object-fit:cover;border:0;border-radius:.6rem}
+.live .chapter{min-height:110svh}
+@media (orientation:portrait){
+  .live{--say:max(12.5rem,30svh)}
+  .stage .map{left:10%;width:80%;height:calc(100svh - var(--say) - var(--bar) - 4.5rem);top:calc(var(--bar) + 1rem)}
+  .photos::after{background:linear-gradient(to top,var(--deep) 26%,rgba(4,26,41,.62) 60%,rgba(4,26,41,.7))}
+}
+
+.sports{padding-block:clamp(5rem,14vh,10rem);background:var(--green);color:#04140b}
+.sports h2{font-size:1.25rem;letter-spacing:-.02em}
+.sports ul{margin-top:1.2rem;font-weight:850;font-size:clamp(2.7rem,10.4vw,10.5rem);letter-spacing:-.06em;line-height:.94}
+.promises{padding-block:clamp(5rem,14vh,10rem);background:var(--court)}
+.promises ul{display:grid;grid-template-columns:repeat(2,1fr);gap:3rem clamp(2rem,6vw,6rem);margin-top:3.5rem}
+.promises li{padding-top:1.4rem;border-top:4px solid var(--lime)}
+.promises h3{font-weight:800;font-size:clamp(1.35rem,2.3vw,2.1rem);letter-spacing:-.035em;line-height:1.1}
+.promises p{margin-top:.7rem;max-width:30rem;color:#d3dfe5}
+@media (max-width:44rem){.promises ul{grid-template-columns:1fr;gap:2.2rem;margin-top:2.4rem}}
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+  .sports li{animation:slide linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+  @keyframes slide{from{transform:translateX(18vw)}to{transform:none}}
+  .sports{overflow:clip}
+  .promises li{border-top-color:transparent;position:relative}
+  .promises li::before{content:"";position:absolute;inset:-4px 0 auto;height:4px;background:var(--lime);transform-origin:0;animation:draw linear both;animation-timeline:view();animation-range:entry 20% cover 35%}
+  @keyframes draw{from{transform:scaleX(0)}}
+}}

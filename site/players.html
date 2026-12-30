@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actra игрокам: история одного вечера</title>
+<meta name="description" content="Найдите корт, выберите время, соберите игроков и сохраните счёт. Один вечер с Actra.">
+<meta name="theme-color" content="#06263b">
+<meta property="og:title" content="Actra игрокам: история одного вечера">
+<meta property="og:description" content="Найдите корт, выберите время, соберите игроков и сохраните счёт. Один вечер с Actra.">
+<meta property="og:image" content="https://actra.uz/assets/photos/hero-1800.webp">
+<meta property="og:url" content="https://actra.uz/players">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" href="assets/fonts/Onest.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Before the first paint: choose the language, and hide the Russian text of a page that will not be Russian.
+(function(d,L){var h=location.hash.slice(1),s,n=(navigator.language||'').slice(0,2).toLowerCase();try{s=localStorage.getItem('actra-lang')}catch(e){}
+// Back opens an older address: the language chosen since then wins.
+var b=((performance.getEntriesByType('navigation')||[])[0]||{}).type==='back_forward';
+d.lang=(b?[s,h,n,'ru']:[h,s,n,'ru']).filter(function(c){return L.indexOf(c)>=0})[0];d.className=d.lang==='ru'?'js':'js wait';setTimeout(function(){d.classList.remove('wait')},1000)})(document.documentElement,['uz','ru','kk','en'])
+</script>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/story.css">
+<link rel="stylesheet" href="assets/css/players.css">
+</head>
+<body>
+<a class="skip" href="#content" data-t="skip">Перейти к содержанию</a>
+<header class="head">
+<div class="wrap">
+<a class="word" href="/" data-page="home">Actra</a>
+<button id="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Меню" data-t-label="menu"><i></i><i></i></button>
+<nav id="menu" aria-label="Страницы" data-t-label="pages">
+<ul class="pages">
+<li><a href="players" data-page="players" data-t="players" aria-current="page">Игрокам</a></li>
+<li><a href="owners" data-page="owners" data-t="owners">Владельцам площадок</a></li>
+<li><a href="about" data-page="about" data-t="about">О нас</a></li>
+</ul>
+<ul class="langs" aria-label="Язык" data-t-label="langs">
+<li><a href="#uz" data-lang="uz" lang="uz" aria-label="UZ, Oʻzbekcha">UZ</a></li>
+<li><a href="#ru" data-lang="ru" lang="ru" aria-label="RU, Русский">RU</a></li>
+<li><a href="#kk" data-lang="kk" lang="kk" aria-label="KK, Қазақша">KK</a></li>
+<li><a href="#en" data-lang="en" lang="en" aria-label="EN, English">EN</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<main id="content">
+<section class="open">
+<img src="assets/photos/sunset-court-1800.webp" srcset="assets/photos/sunset-court-800.webp 800w, assets/photos/sunset-court-1800.webp 1800w" sizes="max(100vw,150vh)" alt="" fetchpriority="high">
+<div class="wrap">
+<h1 data-t="h1">Кто сегодня играет?</h1>
+<p class="lead" data-t="lead">Обычно после этого вопроса начинается длинная переписка. С Actra начинается вечер.</p>
+</div>
+</section>
+
+<div data-story>
+<template id="line"><svg class="line wide" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><path pathLength="1" d="M-20 770C60 690 150 700 220 852C300 730 420 730 540 852C680 190 900 70 1070 74C1240 70 1340 420 1396 822L700 822L806 640L1306 640L1396 822L1351 731L753 731"/></svg><svg class="line tall" viewBox="0 0 390 480" preserveAspectRatio="xMidYMax slice"><path pathLength="1" d="M-10 430C10 330 22 330 34 420C50 150 110 84 195 84C290 84 340 190 362 477L-10 477"/></svg></template>
+<div class="chapters">
+<section class="chapter" data-chapter data-photo="sunset-court">
+<div class="say">
+<time class="when">17:40</time>
+<h2 data-t="c1">Открыли приложение, а игра уже рядом</h2>
+<p data-t="p1">Площадки, свободные корты и открытые игры вашего города на одном экране.</p>
+</div>
+<figure><img data-screen="home" src="assets/screens/ru/home.webp" alt="Главная Actra: площадки и ближайшие игры" data-t-alt="a1" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="sunset-court">
+<div class="say">
+<time class="when">17:45</time>
+<h2 data-t="c2">Корт без единого звонка</h2>
+<p data-t="p2">Посмотрите фото, адрес, цены и часы работы. Выберите вид спорта и найдите то, что подходит.</p>
+</div>
+<figure><img data-screen="venue" src="assets/screens/ru/venue.webp" alt="Страница площадки в Actra: фото, адрес и цены" data-t-alt="a2" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="net">
+<div class="say">
+<time class="when">17:50</time>
+<h2 data-t="c3">Выберите время. Оно ваше.</h2>
+<p data-t="p3">Отметьте свободное время и подтвердите бронь.</p>
+<div id="times" role="group" aria-label="Выберите время" data-t-label="times"><button type="button" disabled>17:30</button><button type="button" aria-pressed="true">19:00</button><button type="button" disabled>20:30</button><button type="button" aria-pressed="false">22:00</button></div>
+<p id="picked" aria-live="polite">19:00–20:30, оплата на месте</p>
+</div>
+<figure><img data-screen="slots" src="assets/screens/ru/slots.webp" alt="Выбор времени в Actra: свободные и занятые часы" data-t-alt="a3" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="five-a-side">
+<div class="say">
+<time class="when">18:10</time>
+<h2 data-t="c4">Не хватает игроков?</h2>
+<p data-t="p4">Откройте игру для других. Они увидят время, место и нужный уровень и займут свободное место.</p>
+</div>
+<figure><img data-screen="game" src="assets/screens/ru/game.webp" alt="Открытая игра в Actra: участники и свободные места" data-t-alt="a4" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="hero">
+<div class="say">
+<time class="when">18:30</time>
+<h2 data-t="c5">Вы знаете, с кем выйдете на корт</h2>
+<p data-t="p5">В профиле видны уровень игрока и его надёжность. Найти равного соперника легко.</p>
+</div>
+<figure><img data-screen="profile" src="assets/screens/ru/profile.webp" alt="Профиль игрока в Actra: уровень и надёжность" data-t-alt="a5" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="floodlights">
+<div class="say">
+<time class="when">20:30</time>
+<h2 data-t="c6">Счёт остаётся и после игры</h2>
+<p data-t="p6">Запишите результат. В паделе и теннисе подтверждённый результат меняет ваш рейтинг и место в таблице города.</p>
+</div>
+<figure><img data-screen="leaderboard" src="assets/screens/ru/leaderboard.webp" alt="Таблица лидеров по паделу в Actra" data-t-alt="a6" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="courts-above">
+<div class="say">
+<span class="when" data-t="d7">Суббота</span>
+<h2 data-t="c7">А теперь турнир</h2>
+<p data-t="p7">Зарегистрируйтесь один или с партнёром и следите за сеткой до самого финала.</p>
+</div>
+<figure><img data-screen="bracket" src="assets/screens/ru/bracket.webp" alt="Турнирная сетка в Actra" data-t-alt="a7" width="780" height="1688" loading="lazy"></figure>
+</section>
+</div>
+</div>
+
+<section class="shut">
+<img src="assets/photos/floodlights-1800.webp" srcset="assets/photos/floodlights-800.webp 800w, assets/photos/floodlights-1800.webp 1800w" sizes="max(100vw,140vh)" alt="" loading="lazy">
+<div class="wrap">
+<h2 data-t="end">Actra скоро выйдет</h2>
+<p class="lead" data-t="endp">Есть любимая площадка? Покажите Actra её владельцу, чтобы её можно было бронировать в приложении.</p>
+<a class="btn" href="owners" data-page="owners" data-t="endb">Показать владельцу</a>
+</div>
+</section>
+<div class="note"><p class="wrap" data-t="note">Экраны взяты из приложения Actra. Имена, площадки и цены на них приведены для примера.</p></div>
+</main>
+<footer class="foot">
+<div class="wrap">
+<a class="word" href="/" data-page="home">Actra</a>
+<a href="https://t.me/actraapp">@actraapp</a>
+<a href="privacy.html" data-doc data-t="privacy">Политика конфиденциальности</a>
+<a href="delete-account.html" data-doc data-t="del">Удаление аккаунта</a>
+</div>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/i18n/common.js"></script>
+<script src="assets/i18n/players.js"></script>
+<script src="assets/js/story.js"></script>
+<script src="assets/js/players.js"></script>
+<script src="assets/js/nav.js"></script>
+</body>
+</html>

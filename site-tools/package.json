@@ -1,0 +1,19 @@
+{
+  "name": "actra-site-tools",
+  "private": true,
+  "type": "module",
+  "description": "Checks and image tools for site/. Nothing here is served to visitors.",
+  "scripts": {
+    "serve": "node serve.mjs 5733",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:browser": "node test/run-browser.mjs",
+    "test:weight": "node test/weight.mjs",
+    "test:a11y": "node test/a11y.mjs",
+    "test:motion": "node test/motion.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1",
+    "subset-font": "2.10.0"
+  }
+}
