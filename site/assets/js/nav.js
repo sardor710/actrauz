@@ -11,6 +11,7 @@
   });
   function open(on) {
     menu.classList.toggle('open', on);
+    root.classList.toggle('menu-open', on);
     button.setAttribute('aria-expanded', String(on));
     root.style.overflow = on ? 'hidden' : '';
     Array.prototype.forEach.call(document.querySelectorAll('main,.foot'), function (e) { e.inert = on; });

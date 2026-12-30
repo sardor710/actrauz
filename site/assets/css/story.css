@@ -1,5 +1,5 @@
 /* Opening picture */
-.open{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:clip;isolation:isolate}
+.open{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:clip;isolation:isolate}
 .open>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .open::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--deep) 2%,rgba(4,26,41,.62) 42%,rgba(4,26,41,.12) 75%,rgba(4,26,41,.45))}
 .open .wrap{width:100%;padding-block:calc(var(--bar) + 2rem) clamp(2.5rem,9vh,6rem)}
@@ -16,6 +16,7 @@
 @media (min-width:52rem){.chapter{grid-template-columns:1.2fr 1fr;align-items:center}}
 
 /* The pinned stage */
+.live[data-story]{background:var(--deep)}
 .live .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;isolation:isolate;background:var(--deep)}
 .live .chapters{position:relative;margin-top:-100vh;margin-top:-100svh}
 .live figure{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -34,7 +35,8 @@
 .screen.gone{transform:translate3d(0,-14%,0)}
 .screen img{width:100%;height:auto;aspect-ratio:390/844}
 .lost{display:none;position:absolute;inset:0;padding:2rem 1.4rem;color:var(--ink);font-weight:650;font-size:1.05rem}
-.failed .lost{display:block}.failed img{visibility:hidden}
+.screen:not(.ready) .lost{display:block;animation:late .3s .5s both}.failed .lost{display:block}.failed img{visibility:hidden}
+@keyframes late{from{opacity:0}}
 
 .phone{transition:opacity .5s,transform .65s var(--ease)}
 .phone.away{opacity:0;transform:scale(.88)}
@@ -48,16 +50,16 @@ figure:has(.over){width:min(19rem,78vw);border-radius:2rem;overflow:hidden}
 .screen.on .over{transform:none}.screen.on.has-over img{margin-top:0}
 
 /* Text beside the phone */
-.live .chapter{display:flex;align-items:center;min-height:125vh;min-height:125svh;padding-block:0;max-width:96rem;pointer-events:none}
+.live .chapter{display:flex;align-items:center;min-height:125vh;min-height:125svh;padding-block:var(--bar) 0;max-width:96rem;pointer-events:none}
 .live .say{width:min(44%,40rem);opacity:0;transition:opacity .4s;pointer-events:auto}
 .live .on .say{opacity:1}
 
 /* Text under the phone */
-@media (max-width:52rem) and (orientation:portrait){
-  .live{--say:max(17.5rem,42svh)}
+@media (orientation:portrait){
+  .live{--say:max(17.5rem,min(42svh,26rem))}
   .line.wide{display:none}
   .line.tall{display:block;height:calc(100svh - var(--say) + 2px);stroke-width:4}
-  .live .chapter{display:block;min-height:0;height:135svh}
+  .live .chapter{display:block;min-height:0;height:135svh;padding-top:0}
   .live .chapter+.chapter{margin-top:calc(-1*var(--say))}
   .live .chapter:first-child{height:calc(235svh - var(--say));padding-top:calc(100svh - var(--say))}
   .live .say{position:sticky;top:calc(100svh - var(--say));height:var(--say);width:auto;padding-top:1.3rem;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -65,16 +67,18 @@ figure:has(.over){width:min(19rem,78vw);border-radius:2rem;overflow:hidden}
   .say h2{font-size:clamp(1.6rem,min(8.2vw,4.1svh),3.2rem);max-width:none}
   .say p{margin-top:.7rem;font-size:clamp(1rem,min(4.3vw,2.05svh),1.4rem);line-height:1.42}
   .when{margin-bottom:.5rem}
-  .phone{--w:min(66vw,20rem);left:calc(50% - var(--w)/2);top:calc(var(--bar) + .4rem);height:calc(100svh - var(--say) - var(--bar) - .4rem);padding-bottom:0;border-radius:2.2rem 2.2rem 0 0;box-shadow:0 0 0 1.5px #3b5566}
+  .phone{--w:min(66vw,max(20rem,(100svh - var(--say) - var(--bar))*.5));left:calc(50% - var(--w)/2);top:calc(var(--bar) + .4rem);height:calc(100svh - var(--say) - var(--bar) - .4rem);padding-bottom:0;border-radius:2.2rem 2.2rem 0 0;box-shadow:0 0 0 1.5px #3b5566}
   .glass{border-radius:1.8rem 1.8rem 0 0}
   .photos::after{background:linear-gradient(to top,var(--deep) 38%,rgba(4,26,41,.45) 72%,rgba(4,26,41,.6))}
 }
 
 /* Closing picture */
-.shut{position:relative;min-height:92svh;display:flex;align-items:center;overflow:clip;isolation:isolate;background:var(--deep)}
+.shut{position:relative;min-height:92vh;min-height:92svh;display:flex;align-items:center;overflow:clip;isolation:isolate;background:var(--deep)}
 .shut>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.shut::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--deep),rgba(4,26,41,.35) 45%,var(--deep))}
+.shut::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--deep),rgba(4,26,41,.6) 45%,var(--deep))}
 .shut .wrap{width:100%;padding-block:6rem}
 .shut h2{font-size:clamp(2.6rem,7.4vw,6.6rem);max-width:12ch}
 .shut .btn{margin-top:2.2rem}
 .note{color:#b9c9d2;font-size:.95rem;padding-block:1.4rem;background:var(--deep)}
+/* A phone on its side has no room for the line beside the text */
+@media (max-height:30rem) and (orientation:landscape){.line{display:none}}

@@ -29,10 +29,12 @@
 @media (max-width:60rem){
   .js .quick{position:fixed;z-index:11;top:calc((var(--bar) - 2.75rem)/2);right:calc(var(--pad) + 2.8rem);display:flex;align-items:center;height:2.75rem;padding-inline:1.1rem;border-radius:999px;background:var(--lime);color:var(--ink);font-weight:750;font-size:.95rem;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
   .js .quick.show{opacity:1;visibility:visible;transition:opacity .25s}
-  body:has(#menu.open) .quick{opacity:0;visibility:hidden}
+  .js.menu-open .quick{opacity:0;visibility:hidden}
 }
-@media (max-width:52rem) and (orientation:portrait){
+@media (orientation:portrait){
   .stage .paper{left:50%;translate:-50% 0;top:calc(var(--bar) + 1.1rem);height:calc(100svh - var(--say) - var(--bar) - 2.6rem)}
   .both{margin-top:.8rem}.both b,.both span{padding:.5rem .7rem;font-size:.98rem}.both dt{font-size:.85rem}
 }
 @media (max-height:30rem){.both{margin-top:.6rem}.both dd{margin-top:.2rem}.both b,.both span{padding:.35rem .6rem}}
+
+@media (max-width:22rem){.both{gap:.5rem}.both b,.both span{padding-inline:.35rem;font-size:.86rem;white-space:nowrap}}

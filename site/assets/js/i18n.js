@@ -32,7 +32,16 @@
   window.Actra = {
     add: function (d) { codes.forEach(function (c) { for (var k in d[c]) dict[c][k] = d[c][k]; }); },
     lang: lang, t: t, setLang: setLang,
-    start: function () { setLang(lang()); },
+    start: function () { setLang(lang()); address(); },
   };
+  // A language in the address must be the one on the page, or a reload would bring the old one back.
+  function address() { var h = location.hash.slice(1); if (codes.indexOf(h) >= 0 && h !== lang()) history.replaceState(null, '', '#' + lang()); }
+  // Back can also bring the page itself back, as it was.
+  window.addEventListener('pageshow', function (e) {
+    var saved;
+    if (!e.persisted) return;
+    try { saved = localStorage.getItem('actra-lang'); } catch (err) { /* storage blocked */ }
+    if (saved && saved !== lang()) { setLang(saved); address(); }
+  });
   window.addEventListener('hashchange', function () { setLang(location.hash.slice(1)); });
 })();

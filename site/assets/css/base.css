@@ -32,6 +32,9 @@ a{color:inherit}
 .head{position:fixed;inset:0 0 auto;z-index:10;height:var(--bar);view-transition-name:head}
 .head::before{content:"";position:absolute;inset:0;background:var(--deep);opacity:0;transition:opacity .3s}
 .head.solid::before{opacity:.94}
+/* Over a photo the menu needs a darker ground */
+.head::after{content:"";position:absolute;inset:0 0 -3.5rem;z-index:-1;background:linear-gradient(rgba(4,26,41,.88),rgba(4,26,41,.66) 45%,transparent);pointer-events:none;transition:opacity .3s}
+.head.solid::after{opacity:0}
 .head .wrap{position:relative;height:100%;display:flex;align-items:center;gap:2rem}
 .word{font-weight:850;font-size:1.65rem;letter-spacing:-.06em;text-decoration:none}
 .head nav{margin-left:auto;display:flex;align-items:center;gap:clamp(1.4rem,3vw,2.8rem)}
@@ -40,7 +43,7 @@ a{color:inherit}
 .pages a{position:relative;display:block;padding:.75rem 0;font-weight:600;text-decoration:none}
 .pages a::after{content:"";position:absolute;inset:auto 0 .45rem;height:3px;background:var(--lime);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--ease)}
 .pages a:hover::after,.pages [aria-current]::after{transform:none}
-.langs a{display:block;padding:.75rem .5rem;font-weight:600;font-size:.9rem;color:var(--mist);text-decoration:none}
+.langs a{display:block;padding:.75rem .5rem;font-weight:600;font-size:.9rem;color:#d3dfe5;text-decoration:none}
 .langs a:hover,.langs [aria-current=true]{color:var(--chalk)}
 .langs [aria-current=true]{text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;text-underline-offset:.4rem}
 #menu-button{display:none;margin-left:auto;margin-right:-.7rem;width:3rem;height:3rem;border:0;background:none;color:inherit;cursor:pointer}
@@ -50,7 +53,7 @@ a{color:inherit}
 
 @media (max-width:60rem){
   .js #menu-button{display:block;position:relative}
-  .js .head nav{position:fixed;inset:0;height:100dvh;margin:0;padding:calc(var(--bar) + 1.5rem) var(--pad) 2rem;background:var(--deep);flex-direction:column;align-items:flex-start;justify-content:space-between;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
+  .js .head nav{position:fixed;inset:0;height:100dvh;margin:0;padding:calc(var(--bar) + 1.5rem) var(--pad) 2rem;background:var(--deep);flex-direction:column;align-items:flex-start;justify-content:space-between;overflow-y:auto;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}
   .js .head nav.open{visibility:visible;opacity:1;transition:opacity .25s}
   .js .word{position:relative}
   .js .head .word,.js #menu-button{z-index:1}
@@ -58,6 +61,12 @@ a{color:inherit}
   .js .pages a{font-size:clamp(2.1rem,10vw,3.2rem);font-weight:800;letter-spacing:-.045em;line-height:1.05;padding:.5rem 0}
   .js .langs a{font-size:1.1rem;padding:.8rem 1rem .8rem 0;min-width:3rem}
 }
+
+/* Without scripts the menu cannot open and the language cannot change */
+html:not(.js) .head{position:static;height:auto;background:var(--deep)}
+html:not(.js) .head .wrap,html:not(.js) .head nav,html:not(.js) .pages{flex-wrap:wrap;gap:0 1.4rem}
+html:not(.js) .head nav{margin-left:0}
+html:not(.js) .langs{display:none}
 
 /* footer */
 .foot{background:var(--deep);padding-block:2.6rem}

@@ -3,13 +3,14 @@
 .flight{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:var(--lime);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .flight path{stroke-dasharray:1;animation:fly .7s .15s ease-in-out both}
 @media (min-aspect-ratio:1/1){.flight{z-index:0}.open .wrap{position:relative;z-index:1}}
+@media (orientation:portrait){.flight{display:none}}
 @media (max-height:30rem){.flight{display:none}.open .wrap{padding-bottom:1.2rem}.open h1{font-size:3.4rem}.open .lead{margin-top:.8rem}.choose{margin-top:1rem}}
 @keyframes fly{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .choose{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
 .quiet{background:var(--chalk)}.quiet:hover{background:#fff}
 
 /* Two ways in: the one you point at opens wider */
-.ways{display:flex;min-height:100svh;overflow:clip}
+.ways{display:flex;min-height:100vh;min-height:100svh;overflow:clip}
 .way{position:relative;flex:1;min-width:0;overflow:clip;isolation:isolate;text-decoration:none;transition:flex-grow .7s var(--ease)}
 .way>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .9s var(--ease)}
 .way::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(4,26,41,.86),rgba(4,26,41,.5) 60%,rgba(4,26,41,.7))}
