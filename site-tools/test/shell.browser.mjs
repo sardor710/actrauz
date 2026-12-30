@@ -108,3 +108,16 @@ test('the bot link follows the language', async () => {
   }
   await p.context().close();
 });
+
+test('the page change is not dropped: ten in a row without an error', async () => {
+  const p = await o.page({ width: 1280, height: 800 });
+  await p.goto(`${o.url}/owners#en`);
+  for (let i = 0; i < 10; i++) {
+    const to = i % 2 ? 'owners' : 'players';
+    await p.locator(`#menu a[data-page=${to}]`).click();
+    await p.waitForURL(new RegExp(to));
+    await p.waitForTimeout(200);
+  }
+  assert.deepEqual(p.problems, []);
+  await p.context().close();
+});

@@ -70,3 +70,7 @@ test('no other company is named', async () => {
     assert.doesNotMatch(await readFile(path.join(siteRoot, f), 'utf8'), /playo\b|hudle|playtomic|playspots/i, f);
   }
 });
+
+test('every page allows the page change in its own head: from a stylesheet Chrome often reads it too late', async () => {
+  for (const f of Object.values(pages)) assert.match((await read(f)).split('<link rel="stylesheet"')[0], /prefers-reduced-motion:no-preference\)\{@view-transition\{navigation:auto\}\}/, f);
+});

@@ -67,7 +67,6 @@ a{color:inherit}
 .foot a:hover{color:var(--chalk)}
 
 /* The page changes; the menu does not. */
-@view-transition{navigation:auto}
 ::view-transition-group(head){animation-duration:0s}
 ::view-transition-old(root){animation:leave .28s ease-in both}
 ::view-transition-new(root){animation:enter .5s var(--ease) both}
@@ -76,5 +75,4 @@ a{color:inherit}
 
 @media (prefers-reduced-motion:reduce){
   *,::before,::after{animation:none!important;transition:none!important}
-  @view-transition{navigation:none}
 }

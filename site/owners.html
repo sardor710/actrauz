@@ -17,6 +17,7 @@
 (function(d,L){var h=location.hash.slice(1),s,n=(navigator.language||'').slice(0,2).toLowerCase();try{s=localStorage.getItem('actra-lang')}catch(e){}
 d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d.lang==='ru'?'js':'js wait';setTimeout(function(){d.classList.remove('wait')},1000)})(document.documentElement,['uz','ru','kk','en'])
 </script>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/story.css">
 <link rel="stylesheet" href="assets/css/owners.css">
