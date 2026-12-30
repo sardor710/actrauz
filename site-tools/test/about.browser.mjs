@@ -13,14 +13,15 @@ for (const [size, view] of [['small phone', { width: 360, height: 640 }], ['phon
       await p.goto(`${o.url}/about#${l}`);
       for (let i = 0; i < 3; i++) {
         await toChapter(p, i);
+        // The colour fades in; a busy computer may draw it late.
+        await p.waitForFunction((n) => { const c = [...document.querySelectorAll('.stage .map .city circle')].map((e) => getComputedStyle(e).fill); return c[n] !== c[(n + 1) % 3]; }, i, { timeout: 5000 });
         const r = await p.evaluate((n) => {
           const say = document.querySelectorAll('[data-chapter] .say')[n], s = say.getBoundingClientRect(), m = document.querySelector('.stage .map').getBoundingClientRect();
           const last = [...say.children].at(-1).getBoundingClientRect();
-          return { active: document.querySelector('[data-story]').dataset.active, on: [...document.querySelectorAll('.stage .map .city')].map((c) => getComputedStyle(c.querySelector('circle')).fill), apart: s.right <= m.left + 1 || s.top >= m.bottom - 1, fits: s.top >= 0 && Math.max(s.bottom, last.bottom) <= innerHeight + 1 };
+          return { active: document.querySelector('[data-story]').dataset.active, apart: s.right <= m.left + 1 || s.top >= m.bottom - 1, fits: s.top >= 0 && Math.max(s.bottom, last.bottom) <= innerHeight + 1 };
         }, i);
         assert.equal(r.active, String(i));
         assert.ok(r.apart && r.fits, `${l} ${i}: ${JSON.stringify(r)}`);
-        assert.notEqual(r.on[i], r.on[(i + 1) % 3]);
       }
       await p.context().close();
     }));

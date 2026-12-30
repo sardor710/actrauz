@@ -250,7 +250,7 @@ Evidence: home 3/3, about 9/9. Rulings: (1) the ball's line is off on upright ph
 Evidence: old font and photos and five unused screens removed after a search; privacy.html and delete-account.html are unchanged. Page changes lost their animation in 18 of 40 tries because Chrome read the rule too late; the rule now stands in each page's head: 0 of 40.
 
 ### T8 — Review and delivery (wave 6, M8)
-- [ ] Run every check in section 6 and record the results here.
+- [x] Run every check in section 6 and record the results here. Evidence on e138fa2: static 22/22; browser: players 14, owners 15, about 9, home 3, shell 12, tools 3, use 14, all pass (one About check failed once under load, because it read a colour before it was drawn; the test now waits for it); accessibility clean on all pages; first view 327 to 1177 KB; 87 to 144 frames per second at a 4x slower processor.
 - [x] Independent reviews: accessibility, speed, language consistency, design. Fix confirmed blocking findings in one round, then rerun the checks they touch. Evidence: language review (25 findings) and design/access/code review (20, none critical); `test/use.browser.mjs` failed 12 of 13 first, then passed.
   - Ruling: Uzbek city names stay "Almati, Astana" as in the bot and the store text; the app says "Olmaota, Ostona". Cost if wrong: two words.
   - Ruling: "write to the bot" removed, because the bot answers free text with a fixed message and nobody reads it.
