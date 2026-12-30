@@ -5,7 +5,7 @@
 ## Progress
 | Status | Wave | Done | Last updated | Next action |
 |---|---|---|---|---|
-| Executing | 2–3 | 2/8 tasks | 2026-12-30 | T2 app screens (helper, branch `website-screens`) and T3 photos |
+| Executing, stopped at the look check | 3 | 4/8 tasks | 2026-12-30 | User looks at the players page; then T5 to T8 |
 
 Status values: `Draft – requirement` → `Draft – plan` → `Executing` → `Done` | `Done – partial` | `Blocked`
 Markers: `[ ]` pending · `[~]` in progress · `[x]` done (+evidence) · `[!]` blocked (+reason) · `[-]` dropped
@@ -193,13 +193,16 @@ Waves (at most 2 parallel units, separate files; parallel agents use their own w
 ### T2 — App screens (wave 2, M2)
 **Produces:** `site/assets/screens/<lang>/<name>.webp`, 780×1688, at most 70 KB each. Names: `home`, `venues`, `venue`, `slots`, `summary`, `game`, `request`, `profile`, `score`, `leaderboard`, `tournament`, `bracket`, `calendar`, `walkin`, `prices`, `dashboard`.
 
-- [ ] **Probe first (during wave 1).** The app draws on a canvas, `summary`, `score`, `walkin` and `prices` have no address of their own, and the language is not in the address. Try: one screen with an address, one bottom sheet, one Kazakh screen, and whether a reload keeps the sample sign-in. Turn on Flutter's accessibility layer to find buttons by name. If that is not reliable, render the screens from a Flutter test with the real fonts instead; if that fails too, shorten the list to the screens that work and tell the user before T4.
-- [ ] Look at the Kazakh probe: the app's font lacks some Kazakh letters, so words may mix two fonts. Show the user and let them decide; fixing the app is outside this plan.
-- [ ] Build the app with **no** project settings, so it uses sample data and cannot reach the live database. Verify: the built files do not contain the live project address.
-- [ ] Write `site-tools/capture/capture.mjs`: opens the build in Chrome at 390×844, signs in as the sample player or owner, walks to each screen in each language and saves it. No change to app code.
-- [ ] Add `test/screens.test.mjs`: 64 files, right size and weight. Run → passes.
-- [ ] Look at all 64 on a contact sheet: right language, no overflow, no test wording, no real person's phone number, no real business name. A screen that fails is retaken or replaced by a neighbouring one; report any that cannot be fixed without changing the app.
-- [ ] Commit.
+- [x] **Probe first (during wave 1).** The app draws on a canvas, `summary`, `score`, `walkin` and `prices` have no address of their own, and the language is not in the address. Try: one screen with an address, one bottom sheet, one Kazakh screen, and whether a reload keeps the sample sign-in. Turn on Flutter's accessibility layer to find buttons by name. If that is not reliable, render the screens from a Flutter test with the real fonts instead; if that fails too, shorten the list to the screens that work and tell the user before T4.
+- [x] Look at the Kazakh probe: the app's font lacks some Kazakh letters, so words may mix two fonts. Show the user and let them decide; fixing the app is outside this plan.
+- [x] Build the app with **no** project settings, so it uses sample data and cannot reach the live database. Verify: the built files do not contain the live project address.
+- [x] Write `site-tools/capture/capture.mjs`: opens the build in Chrome at 390×844, signs in as the sample player or owner, walks to each screen in each language and saves it. No change to app code.
+- [x] Add `test/screens.test.mjs`: 64 files, right size and weight. Run → passes.
+- [x] Look at all 64 on a contact sheet: right language, no overflow, no test wording, no real person's phone number, no real business name. A screen that fails is retaken or replaced by a neighbouring one; report any that cannot be fixed without changing the app.
+- [x] Commit.
+- Evidence: 64 screens (16 × 4 languages), `screens.test.mjs` 4/4, merged as defae8c.
+- Ruling: `request` shows the Game Request page, because `game` already has the join button.
+- Known flaws: `tournament` shows a Manage button and a racket brand in uz, ru, en; `game` shows two free spots in ru while the chapter says one; `kk/bracket` and `kk/score` use Tashkent sample data; `dashboard` says App 1, walk-in 34. Retake `tournament` and `dashboard` before T5 to T7 use them.
 
 ### T3 — Photos (wave 2, M3)
 **Produces:** `site/assets/photos/{hero,sunset-court,floodlights,five-a-side,racket,venue-morning,courts-above,city-night}.webp`, each in widths 800 and 1800 (`-800`, `-1800`), at most 90 KB and 260 KB.
@@ -213,12 +216,15 @@ Waves (at most 2 parallel units, separate files; parallel agents use their own w
 ### T4 — Players story (wave 3, M4)
 **Produces:** `story.js` — reads `[data-story]` with `[data-chapter]` sections, each holding one `<figure>`; builds `.stage` with the pinned phone; sets `data-active="<index>"` on the story and `--p` (0–1) on each chapter. Adds nothing when animations are off.
 
-- [ ] Write `test/players.browser.mjs`: review-focus 3, 4 and 5; seven chapters show their own screen at their middle; with reduced motion all seven pictures are visible in the page and there is no `.stage`; Tab never lands on something hidden; no sideways scroll at 360, 768, 1280, 1920 in four languages. Run → fails.
-- [ ] Write `test:motion`: average frames per second while scrolling a page from top to bottom with a 4× slowed processor. Verify: a deliberately heavy test page scores under 50.
-- [ ] Write the texts in four languages in `players.js`. At most 14 words per headline and 35 per paragraph; every claim checked against the app; sample data labelled as an example.
-- [ ] Build `story.js`, `story.css` and `players.html` with the seven chapters from section 1. The light moves from sunset to floodlights; the lime line draws the court under the phone; chapter 3 lets the visitor tap a time.
-- [ ] Verify: all test commands pass for this page, including weight, accessibility and motion; screenshots of all chapters at 390 and 1440 px in `ru` and `kk`. Commit.
-- [ ] **Stop. Show the user the page** (screenshots, plus an address they can open on this PC). A phone on the same Wi-Fi can open it too if the user allows the Windows firewall prompt; otherwise they get phone-size screenshots. Continue after their yes.
+- [x] Write `test/players.browser.mjs`: review-focus 3, 4 and 5; seven chapters show their own screen at their middle; with reduced motion all seven pictures are visible in the page and there is no `.stage`; Tab never lands on something hidden; no sideways scroll at 360, 768, 1280, 1920 in four languages. Run → fails.
+- [x] Write `test:motion`: average frames per second while scrolling a page from top to bottom with a 4× slowed processor. Verify: a deliberately heavy test page scores under 50.
+- [x] Write the texts in four languages in `players.js`. At most 14 words per headline and 35 per paragraph; every claim checked against the app; sample data labelled as an example.
+- [x] Build `story.js`, `story.css` and `players.html` with the seven chapters from section 1. The light moves from sunset to floodlights; the lime line draws the court under the phone; chapter 3 lets the visitor tap a time.
+- [x] Verify: all test commands pass for this page, including weight, accessibility and motion; screenshots of all chapters at 390 and 1440 px in `ru` and `kk`. Commit.
+- [x] **Stop. Show the user the page** (screenshots, plus an address they can open on this PC). A phone on the same Wi-Fi can open it too if the user allows the Windows firewall prompt; otherwise they get phone-size screenshots. Continue after their yes.
+- Evidence: static 21/21, players page 14/14, accessibility clean, 1.2 MB, 118 to 133 fps at 4x slower processor. Waiting for the look check.
+- Ruling: chapters show home, venue, slots, game, profile, leaderboard, bracket; one screen each keeps the pinned phone calm.
+- Ruling: times on the page are 90-minute slots, as on the app screen beside them.
 
 ### T5 — Owners story (wave 4, M5)
 - [ ] Write `test/owners.browser.mjs`: six chapters, the T4 checks, and `Connect my venue` opens the right bot link in four languages. Run → fails.
