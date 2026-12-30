@@ -1,0 +1,72 @@
+// A scroll story. The page works without this file: each [data-chapter] has
+// its text and its picture. Here the pictures move into one pinned phone, and
+// the scroll position goes to CSS: data-active on the story, --s (0-1, whole
+// story) and --p (0-1, this chapter). Loaded before nav.js fills in the texts.
+(function () {
+  var story = document.querySelector('[data-story]');
+  if (!story || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var chapters = [].slice.call(story.querySelectorAll('[data-chapter]'));
+  function make(cls, parent) { var e = document.createElement('div'); e.className = cls; if (parent) parent.appendChild(e); return e; }
+
+  var stage = make('stage');
+  stage.setAttribute('aria-hidden', 'true');
+  var photos = make('photos', stage), line = document.getElementById('line');
+  if (line) stage.appendChild(line.content.cloneNode(true));
+  var glass = make('glass', make('phone', stage));
+
+  var layers = {}, screens = chapters.map(function (c) {
+    var name = c.getAttribute('data-photo');
+    if (!layers[name]) { layers[name] = document.createElement('img'); layers[name].alt = ''; photos.appendChild(layers[name]); }
+    var box = make('screen', glass), img = c.querySelector('figure img').cloneNode(false), lost = document.createElement('p');
+    lost.className = 'lost';
+    lost.setAttribute('data-t', img.getAttribute('data-t-alt'));
+    img.removeAttribute('data-t-alt'); img.removeAttribute('loading'); img.alt = '';
+    img.addEventListener('error', function () { box.classList.add('failed'); });
+    img.addEventListener('load', function () { box.classList.remove('failed'); update(); });
+    box.appendChild(img); box.appendChild(lost);
+    return { box: box, img: img };
+  });
+  story.insertBefore(stage, story.firstChild);
+  story.classList.add('live');
+
+  function near(i) {
+    var c = chapters[i], l = c && layers[c.getAttribute('data-photo')];
+    if (l && !l.getAttribute('src')) l.src = 'assets/photos/' + c.getAttribute('data-photo') + (innerWidth > 700 ? '-1800' : '-800') + '.webp';
+  }
+  var active = -1, waiting = false;
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  function update() {
+    waiting = false;
+    var h = innerHeight, box = story.getBoundingClientRect(), say = chapters[0].querySelector('.say');
+    // A chapter begins when its text has arrived: at the panel under the phone, or near the middle beside it.
+    var under = getComputedStyle(say).position === 'sticky', start = under ? h - say.offsetHeight + 1 : h * 0.55, now = 0;
+    var tops = chapters.map(function (c, i) { var r = c.getBoundingClientRect(); if (r.top <= start) now = i; return r; });
+    if (box.top > h * 1.5 || box.bottom < -h) return;
+    story.style.setProperty('--s', clamp((h * 0.7 - box.top) / (box.height - h * 0.3)).toFixed(4));
+    if (now !== active) {
+      active = now;
+      story.setAttribute('data-active', now);
+      chapters.forEach(function (c, i) { c.classList.toggle('on', i === now); });
+      screens.forEach(function (s, i) { s.box.classList.toggle('on', i === now); s.box.classList.toggle('gone', i < now); });
+      for (var n in layers) layers[n].classList.toggle('on', n === chapters[now].getAttribute('data-photo'));
+      near(now); near(now + 1); near(now - 1);
+    }
+    var p = clamp((start - tops[now].top) / tops[now].height), img = screens[now].img;
+    chapters[now].style.setProperty('--p', p.toFixed(4));
+    // A screen taller than the phone's window slides as the visitor scrolls.
+    var rest = Math.max(0, img.offsetHeight - glass.offsetHeight);
+    img.style.transform = 'translate3d(0,' + (-rest * clamp(p * 1.5 - 0.25)).toFixed(1) + 'px,0)';
+  }
+  function ask() { if (!waiting) { waiting = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  document.addEventListener('actra:lang', ask);
+  // The keyboard can reach a button of a chapter that is not in view yet.
+  story.addEventListener('focusin', function (e) {
+    var c = e.target.closest('[data-chapter]');
+    if (!c || chapters.indexOf(c) === active || !e.target.matches(':focus-visible')) return;
+    var r = c.getBoundingClientRect();
+    scrollTo(0, scrollY + r.top + r.height / 2 - innerHeight / 2);
+  });
+  update();
+})();

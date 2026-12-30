@@ -6,6 +6,7 @@ import path from 'node:path';
 import { audit } from './a11y.mjs';
 import { badRoot, open } from './helpers.mjs';
 import { weigh } from './weight.mjs';
+import { motion } from './motion.mjs';
 let o;
 const big = path.join(badRoot, 'big.svg');
 before(async () => { await writeFile(big, `<svg xmlns="http://www.w3.org/2000/svg"><!--${'x'.repeat(1.6 * 1024 * 1024)}--></svg>`); o = await open({ root: badRoot }); });
@@ -20,4 +21,8 @@ test('pale text and a missing image description fail the accessibility check', a
   const found = (await audit(o, '/heavy')).join();
   assert.match(found, /color-contrast/);
   assert.match(found, /image-alt/);
+});
+test('a page that blocks while scrolling fails the motion check', async () => {
+  const r = await motion(o, '/slow', { seconds: 2 });
+  assert.ok(r.fps < 50, String(r.fps));
 });
