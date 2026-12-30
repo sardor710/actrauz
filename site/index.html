@@ -1,103 +1,294 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Actra — Sports community and court booking</title>
-<meta name="description" content="Book courts, join games and find players in Tashkent, Almaty and Astana.">
+<title>Actra</title>
+<meta name="description" content="Бронируйте корты, играйте и находите партнёров в Ташкенте, Алматы и Астане.">
+<meta name="theme-color" content="#06263b">
+<meta property="og:title" content="Actra">
+<meta property="og:description" content="Бронируйте корты, играйте и находите партнёров в Ташкенте, Алматы и Астане.">
+<meta property="og:image" content="https://actra.uz/assets/court.jpg">
+<meta property="og:url" content="https://actra.uz/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A8A49'/%3E%3Cpath d='M7 7h18v18H7zM7 16h18M16 7v18' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/Manrope.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-:root{--bg:#fff;--fg:#1b1f23;--muted:#5b646e;--line:#dde2e7;--accent:#0b6b4f}
-@media (prefers-color-scheme:dark){:root{--bg:#14171a;--fg:#e8ebee;--muted:#9aa4ae;--line:#2b3238;--accent:#58c9a1}}
+@font-face{font-family:Manrope;src:url(assets/Manrope.ttf) format("truetype");font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--green:#10b560;--deep:#087a40;--soft:#e2f7eb;--ink:#1d2a2f;--muted:#5a696f;--page:#f1f3f2;--card:#fff;--line:#d9e0dd;--lime:#c8f542;--amber:#fff1d1;--court:#06263b;--pad:clamp(1.25rem,5vw,4.5rem)}
+/* Manrope has no Kazakh letters: use one system font throughout instead of mixing two. */
+:lang(kk),:lang(kk) button,:lang(kk) .btn{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:lang(kk) :lang(en),:lang(kk) :lang(ru),:lang(kk) :lang(uz),:lang(kk) .word{font-family:Manrope,system-ui,sans-serif}
+:lang(kk) :is(h1,h2,h3,dt,b,.btn),:lang(kk) .lead p.soon{font-weight:700}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:46rem;margin:0 auto;padding:1rem 1rem 3rem}
-h1{font-size:2rem;margin:1.2rem 0 .3rem}
-p,li{margin:.4rem 0}
-a{color:var(--accent)}
-nav.top{display:flex;justify-content:flex-end;border-bottom:1px solid var(--line);padding-bottom:.6rem}
-.langs{display:flex;gap:.4rem;flex-wrap:wrap}
-.langs a{border:1px solid var(--line);border-radius:.4rem;padding:.25rem .6rem;text-decoration:none;color:var(--fg)}
-.langs a[aria-current="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
-.ph{background:var(--line);padding:0 .25rem;border-radius:.2rem}
-ul.links{padding-left:1.2rem}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:500 1.0625rem/1.55 Manrope,system-ui,sans-serif}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+h1,h2{font-weight:800;line-height:1.06;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(1.9rem,4.2vw,3.1rem)}
+a{color:var(--deep)}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+.wrap{max-width:78rem;margin:0 auto;padding-inline:var(--pad)}
+
+/* hero */
+.hero{position:relative;color:#fff;background:var(--court) url(assets/court.jpg) 60% 40%/cover;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(4,24,38,.9) 20%,rgba(4,24,38,.35) 85%)}
+.hero :focus-visible{outline-color:var(--lime)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding-block:1.1rem}
+.word{font-weight:800;font-size:1.6rem;letter-spacing:-.04em;color:#fff;text-decoration:none}
+.langs{display:flex;gap:.1rem;margin-inline:-.55rem}
+.langs a{color:#d5e0e6;text-decoration:none;font-weight:700;font-size:.92rem;padding:.6rem .55rem;border-bottom:2px solid transparent}
+.langs a:hover{color:#fff}
+.langs a[aria-current=true]{color:#fff;border-color:var(--lime)}
+.lead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,22rem);gap:clamp(2rem,6vw,6rem);align-items:center;padding-block:clamp(2.5rem,8vw,6.5rem) clamp(3rem,9vw,7.5rem)}
+h1{font-size:clamp(2.5rem,6.4vw,5rem)}
+.lead p.pitch{margin-top:1.3rem;max-width:34rem;font-size:1.15rem;color:#e3ebef}
+.lead p.soon{margin-top:1.6rem;font-weight:800;color:var(--lime)}
+.acts{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:.6rem 1.4rem;border-radius:14px;font:800 1rem/1.2 Manrope,system-ui,sans-serif;text-decoration:none;border:0}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.btn.lime:hover{background:#d6fb68}.btn.ghost:hover{background:rgba(255,255,255,.12)}
+
+/* the day, as a player sees it */
+.day{background:var(--card);color:var(--ink);border-radius:20px;padding:1.25rem}
+.day h3{font-size:1.1rem;font-weight:800;line-height:1.3}
+.day .hint{color:var(--muted);font-size:.92rem;margin-top:.15rem}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1rem}
+.slots button{min-height:2.9rem;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 1rem Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s,border-color .15s}
+.slots button:hover:not(:disabled){border-color:var(--deep)}
+.slots button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.slots button:disabled{background:var(--page);border-color:var(--page);color:#7b888d;text-decoration:line-through;cursor:default}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-top:1px solid var(--line);margin-top:1rem;padding-top:.9rem;font-size:.95rem}
+.sum b{font-weight:800;font-variant-numeric:tabular-nums}
+
+/* sports */
+.sports{background:var(--card);border-bottom:1px solid var(--line)}
+.sports ul{display:flex;flex-wrap:wrap;gap:.3rem 2.2rem;justify-content:space-between;padding-block:1.5rem;font-weight:800;font-size:clamp(1.05rem,2vw,1.45rem);letter-spacing:-.015em}
+
+/* players */
+.players{padding-block:clamp(3.5rem,9vw,7rem)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.side{position:sticky;top:2rem}
+.game{background:var(--card);border-radius:20px;padding:1.25rem;margin-top:2rem;max-width:24rem}
+.game .top{display:flex;justify-content:space-between;gap:1rem;font-weight:800;font-size:1.1rem}
+.game .top span:last-child{font-variant-numeric:tabular-nums}
+.game .lv{color:var(--muted);font-size:.95rem}
+.seats{display:flex;gap:.45rem;margin:1rem 0 .7rem}
+.seats i{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.seats i svg{width:1.3rem;fill:var(--deep)}
+.seats i.free{background:none;border:2px dashed var(--green)}
+.game .left{font-weight:700;color:var(--deep);font-size:.95rem}
+.feats>div{padding-block:1.5rem;border-top:2px solid #fff;box-shadow:0 -1px 0 var(--line)}
+.feats>div:first-child{padding-top:1.1rem}
+.feats dt{font-weight:800;font-size:1.35rem;letter-spacing:-.015em;line-height:1.25}
+.feats dd{margin-top:.4rem;color:var(--muted);max-width:36rem}
+
+/* sign-in */
+.tg{background:var(--soft)}
+.tg .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1rem clamp(2rem,6vw,6rem);padding-block:clamp(2.5rem,6vw,4rem)}
+.tg h2{font-size:clamp(1.6rem,3vw,2.2rem)}
+.tg p{max-width:38rem}
+
+/* owners */
+.owners{background:var(--ink);color:#fff}
+.owners :focus-visible{outline-color:var(--lime)}
+.strip{height:clamp(9rem,24vw,19rem);background:url(assets/courts-above.jpg) 50% 45%/cover}
+.owners .cols{padding-block:clamp(3rem,8vw,6rem);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}
+.owners .pitch{margin-top:1.1rem;color:#c9d3d6;max-width:32rem}
+.owners li{padding-left:1.6rem;position:relative;margin-top:.8rem;max-width:32rem}
+.owners ul{margin-top:1.4rem}
+.owners li::before{content:"";position:absolute;left:0;top:.62em;width:.85rem;height:3px;background:var(--lime)}
+.ask{margin-top:2rem}
+.ask p{font-weight:700;margin-bottom:.9rem}
+.todo{display:inline-block;border:2px dashed var(--lime);border-radius:14px;padding:.8rem 1.2rem;font-weight:700;color:var(--lime)}
+.cal{background:var(--card);color:var(--ink);border-radius:20px;padding:1.1rem}
+.cal h3{font-size:1.1rem;font-weight:800;margin-bottom:.8rem}
+.grid{display:grid;grid-template-columns:3.2rem 1fr 1fr;grid-template-rows:auto repeat(6,2.9rem);gap:0 .5rem;font-size:.9rem;background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 2.9rem) 0 1.8rem/100% calc(100% - 1.8rem) no-repeat}
+.grid b{height:1.8rem;font-weight:700;color:var(--muted)}
+.grid time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem;padding-top:.15rem;grid-column:1}
+.ev{margin:3px 0 2px;border-radius:9px;padding:.35rem .6rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere;min-width:0}
+.ev.app{background:var(--soft);color:#075c31}.ev.walk{background:var(--amber);color:#6b4200}.ev.off{background:#e4e9e7;color:#4d5a5f}
+
+footer{padding-block:2.5rem;font-size:.98rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.8rem 2rem;align-items:center}
+footer .word{color:var(--ink);margin-right:auto}
+footer a:not(.word){padding-block:.5rem}
+footer .todo{color:var(--deep);border-color:var(--green);padding:.4rem .8rem}
+
+@media (max-width:56rem){
+.lead,.cols,.owners .cols,.tg .wrap{grid-template-columns:minmax(0,1fr)}
+.side{position:static}.game{max-width:none}
+.day{max-width:26rem}
+.sports ul{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<nav class="top">
-<div class="langs" id="langs">
-<a href="#en" data-l="en">English</a>
-<a href="#ru" data-l="ru">Русский</a>
-<a href="#uz" data-l="uz">Oʻzbekcha</a>
-<a href="#kk" data-l="kk">Қазақша</a>
-</div>
+<header class="hero">
+<div class="wrap">
+<div class="bar">
+<a class="word" href="#top" id="top">Actra</a>
+<nav class="langs" id="langs" aria-label="Language">
+<a href="#uz" data-l="uz" lang="uz">Oʻzbekcha</a>
+<a href="#ru" data-l="ru" lang="ru">Русский</a>
+<a href="#kk" data-l="kk" lang="kk">Қазақша</a>
+<a href="#en" data-l="en" lang="en">English</a>
 </nav>
+</div>
+<div class="lead">
+<div>
+<h1 data-t="h1"></h1>
+<p class="pitch" data-t="pitch"></p>
+<p class="soon" data-t="soon"></p>
+<div class="acts">
+<a class="btn lime" href="#players" data-t="toPlayers"></a>
+<a class="btn ghost" href="#owners" data-t="toOwners"></a>
+</div>
+</div>
+<div class="day">
+<h3 data-t="dayTitle"></h3>
+<p class="hint" data-t="dayHint"></p>
+<div class="slots" id="slots">
+<button type="button" disabled>17:00</button><button type="button" aria-pressed="false">18:00</button><button type="button" aria-pressed="true">19:00</button>
+<button type="button" aria-pressed="false">20:00</button><button type="button" disabled>21:00</button><button type="button" aria-pressed="false">22:00</button>
+</div>
+<div class="sum"><b id="picked" aria-live="polite"></b><span data-t="payAtVenue"></span></div>
+</div>
+</div>
+</div>
+</header>
 
-<section lang="en" id="en">
-<h1>Actra</h1>
-<p>A sports community and venue-booking app for Uzbekistan and Kazakhstan: book courts and pitches, join games, find players and register for tournaments in Tashkent, Almaty and Astana.</p>
-<ul class="links">
-<li><a href="privacy.html#en">Privacy policy</a> (draft)</li>
-<li><a href="delete-account.html#en">Delete your account</a></li>
-<li>Contact: <span class="ph">&lt;founder: contact e-mail&gt;</span></li>
-<li>App store links: <span class="ph">&lt;founder: after the apps are published&gt;</span></li>
-</ul>
+<main>
+<div class="sports"><ul class="wrap" id="sports"></ul></div>
+
+<section class="players" id="players">
+<div class="wrap cols">
+<div class="side">
+<h2 data-t="playersTitle"></h2>
+<div class="game">
+<div class="top"><span data-t="padel"></span><span>19:00</span></div>
+<p class="lv" data-t="gameLevel"></p>
+<div class="seats" id="seats" aria-hidden="true"></div>
+<p class="left" data-t="gameLeft"></p>
+</div>
+</div>
+<dl class="feats" id="feats"></dl>
+</div>
 </section>
 
-<section lang="ru" id="ru">
-<h1>Actra</h1>
-<p>Спортивное сообщество и сервис бронирования площадок для Узбекистана и Казахстана: бронируйте корты и поля, играйте, находите партнёров и регистрируйтесь на турниры в Ташкенте, Алматы и Астане.</p>
-<ul class="links">
-<li><a href="privacy.html#ru">Политика конфиденциальности</a> (черновик)</li>
-<li><a href="delete-account.html#ru">Удаление аккаунта</a></li>
-<li>Контакты: <span class="ph">&lt;founder: contact e-mail&gt;</span></li>
-<li>Ссылки на магазины приложений: <span class="ph">&lt;founder: после публикации приложений&gt;</span></li>
-</ul>
-</section>
+<section class="tg"><div class="wrap"><h2 data-t="tgTitle"></h2><p data-t="tgText"></p></div></section>
 
-<section lang="uz" id="uz">
-<h1>Actra</h1>
-<p>Oʻzbekiston va Qozogʻiston uchun sport hamjamiyati va maydonlarni band qilish ilovasi: Toshkent, Almati va Astanada kort va maydonlarni band qiling, oʻyinlarga qoʻshiling, sherik toping va turnirlarga roʻyxatdan oʻting.</p>
-<ul class="links">
-<li><a href="privacy.html#uz">Maxfiylik siyosati</a> (qoralama)</li>
-<li><a href="delete-account.html#uz">Akkauntni oʻchirish</a></li>
-<li>Aloqa: <span class="ph">&lt;founder: contact e-mail&gt;</span></li>
-<li>Ilova doʻkonlaridagi havolalar: <span class="ph">&lt;founder: ilovalar chiqqandan keyin&gt;</span></li>
-</ul>
-</section>
-
-<section lang="kk" id="kk">
-<h1>Actra</h1>
-<p>Өзбекстан мен Қазақстанға арналған спорт қауымдастығы және нысандарды брондау қолданбасы: Ташкентте, Алматыда және Астанада корттар мен алаңдарды брондаңыз, ойындарға қосылыңыз, серіктес табыңыз және турнирлерге тіркеліңіз.</p>
-<ul class="links">
-<li><a href="privacy.html#kk">Құпиялылық саясаты</a> (жоба)</li>
-<li><a href="delete-account.html#kk">Аккаунтты жою</a></li>
-<li>Байланыс: <span class="ph">&lt;founder: contact e-mail&gt;</span></li>
-<li>Қолданба дүкендеріндегі сілтемелер: <span class="ph">&lt;founder: қолданбалар жарияланғаннан кейін&gt;</span></li>
-</ul>
+<section class="owners" id="owners">
+<div class="strip"></div>
+<div class="wrap cols">
+<div>
+<h2 data-t="ownersTitle"></h2>
+<p class="pitch" data-t="ownersText"></p>
+<ul id="ownerList"></ul>
+<div class="ask"><p data-t="ownersAsk"></p><span data-contact="btn lime"></span></div>
+</div>
+<div class="cal">
+<h3 data-t="calTitle"></h3>
+<div class="grid">
+<b></b><b data-t="court1"></b><b data-t="court2"></b>
+<time style="grid-row:2">17:00</time><time style="grid-row:3">18:00</time><time style="grid-row:4">19:00</time><time style="grid-row:5">20:00</time><time style="grid-row:6">21:00</time><time style="grid-row:7">22:00</time>
+<div class="ev app" style="grid-area:2/2/4/3" data-t="evApp"></div>
+<div class="ev walk" style="grid-area:5/2/7/3" data-t="evWalk"></div>
+<div class="ev off" style="grid-area:2/3/3/4" data-t="evOff"></div>
+<div class="ev app" style="grid-area:4/3/6/4" data-t="evApp"></div>
+</div>
+</div>
+</div>
 </section>
 </main>
+
+<footer><div class="wrap">
+<a class="word" href="#top">Actra</a>
+<span data-contact=""></span>
+<a data-t="privacy" data-page="privacy.html" href="privacy.html"></a>
+<a data-t="del" data-page="delete-account.html" href="delete-account.html"></a>
+</div></footer>
+
 <script>
 (function(){
-var codes=['en','ru','uz','kk'];
-function pick(){
-var h=(location.hash||'').slice(1);
-if(codes.indexOf(h)>-1)return h;
-var n=((navigator.language||'en')+'').slice(0,2).toLowerCase();
-return codes.indexOf(n)>-1?n:'ru';
+// Public contact shown to venue owners and in the footer, e.g. {text:'@name', href:'https://t.me/name'}.
+var CONTACT={text:'@actraapp',href:'https://t.me/actraapp'};
+var T={
+en:{title:'Actra: book courts, join games, find players',desc:'Book courts, join games and find players in Tashkent, Almaty and Astana.',
+h1:'Find a court. Find your game.',pitch:'Book courts and pitches, join games and find players in Tashkent, Almaty and Astana.',soon:'The Actra app is coming soon.',
+toPlayers:'For players',toOwners:'For venue owners',dayTitle:'Free courts today',dayHint:'An example. Tap a time.',payAtVenue:'Pay at the venue',none:'No time chosen',
+sports:['Football','Padel','Tennis','Basketball','Volleyball'],padel:'Padel',playersTitle:'Everything from “who’s in?” to the final score',gameLevel:'Level 3–4',gameLeft:'1 spot left',
+feats:[['Book courts and pitches','Browse venues in your city, see free times and book in a few taps.'],['Join games','Open games show the sport, time, place and the level of players needed. Join one, or host your own.'],['Game Requests','Looking for players? Post a request and let others answer.'],['Tournaments','Register with a partner. If a category is full, join the waitlist.'],['Levels and reliability','Play with people of a similar level. A reliability score rewards players who show up.']],
+tgTitle:'Sign in with Telegram',tgText:'There are no passwords. You share your phone number with the Actra bot on Telegram and come back to the app. No ads, and we do not sell your data.',
+ownersTitle:'Your venue’s whole day in one calendar',ownersText:'Bookings from the app and the ones you take yourself sit side by side, so the same hour is never sold twice.',
+owners:['Add walk-in and phone bookings','Close a court for any time you need','Set your own hours and prices','Manage it all from Telegram'],ownersAsk:'To connect your venue, write to Actra.',
+calTitle:'Booking calendar',court1:'Court 1',court2:'Court 2',evApp:'Booked in the app',evWalk:'Walk-in or phone',evOff:'Blocked',privacy:'Privacy policy',del:'Delete your account',todo:'Contact goes here'},
+ru:{title:'Actra: бронь кортов, игры и партнёры',desc:'Бронируйте корты, играйте и находите партнёров в Ташкенте, Алматы и Астане.',
+h1:'Найдите корт. Найдите свою игру.',pitch:'Бронируйте корты и поля, присоединяйтесь к играм и находите партнёров в Ташкенте, Алматы и Астане.',soon:'Приложение Actra скоро появится.',
+toPlayers:'Игрокам',toOwners:'Владельцам площадок',dayTitle:'Свободные корты сегодня',dayHint:'Это пример. Выберите время.',payAtVenue:'Оплата на месте',none:'Время не выбрано',
+sports:['Футбол','Падел','Теннис','Баскетбол','Волейбол'],padel:'Падел',playersTitle:'Всё: от «кто играет?» до финального счёта',gameLevel:'Уровень 3–4',gameLeft:'Осталось 1 место',
+feats:[['Бронь кортов и полей','Смотрите площадки в своём городе, свободное время и бронируйте в несколько касаний.'],['Открытые игры','В каждой игре указаны вид спорта, время, место и нужный уровень. Присоединяйтесь или создайте свою.'],['Заявки на игру','Не хватает игроков? Опубликуйте заявку, и другие откликнутся.'],['Турниры','Регистрируйтесь с партнёром. Если в категории нет мест, вставайте в лист ожидания.'],['Уровни и надёжность','Играйте с теми, кто близок вам по уровню. Рейтинг надёжности поощряет тех, кто приходит на игры.']],
+tgTitle:'Вход через Telegram',tgText:'Паролей нет. Вы отправляете свой номер телефона боту Actra в Telegram и возвращаетесь в приложение. Без рекламы, и мы не продаём ваши данные.',
+ownersTitle:'Весь день вашей площадки в одном календаре',ownersText:'Брони из приложения и те, что вы принимаете сами, стоят рядом, поэтому один и тот же час не продать дважды.',
+owners:['Добавляйте брони на месте и по телефону','Закрывайте корт на любое нужное время','Задавайте свои часы работы и цены','Управляйте всем прямо в Telegram'],ownersAsk:'Чтобы подключить площадку, напишите Actra.',
+calTitle:'Календарь броней',court1:'Корт 1',court2:'Корт 2',evApp:'Бронь из приложения',evWalk:'На месте или по телефону',evOff:'Закрыто',privacy:'Политика конфиденциальности',del:'Удаление аккаунта',todo:'Здесь будет контакт'},
+uz:{title:'Actra: kort band qiling, oʻynang, sherik toping',desc:'Toshkent, Almati va Astanada maydon band qiling, oʻynang, sherik toping.',
+h1:'Kort toping. Oʻz oʻyiningizni toping.',pitch:'Toshkent, Almati va Astanada kort va maydonlarni band qiling, oʻyinlarga qoʻshiling va sherik toping.',soon:'Actra ilovasi tez orada chiqadi.',
+toPlayers:'Oʻyinchilar uchun',toOwners:'Maydon egalari uchun',dayTitle:'Bugun boʻsh kortlar',dayHint:'Bu namuna. Vaqtni tanlang.',payAtVenue:'Joyida toʻlash',none:'Vaqt tanlanmagan',
+sports:['Futbol','Padel','Tennis','Basketbol','Voleybol'],padel:'Padel',playersTitle:'“Kim oʻynaydi?”dan yakuniy hisobgacha',gameLevel:'Daraja 3–4',gameLeft:'1 ta joy qoldi',
+feats:[['Kort va maydonlarni band qilish','Shahringizdagi maydonlarni koʻring, boʻsh vaqtni tanlang va bir necha bosishda band qiling.'],['Oʻyinlarga qoʻshilish','Ochiq oʻyinlarda sport turi, vaqt, joy va kerakli daraja koʻrsatilgan. Oʻyinga qoʻshiling yoki oʻzingiznikini yarating.'],['Oʻyin eʼlonlari','Oʻyinchi yetmayaptimi? Eʼlon joylang, boshqalar javob beradi.'],['Turnirlar','Sherik bilan roʻyxatdan oʻting. Toifada joy qolmagan boʻlsa, kutish roʻyxatiga yoziling.'],['Daraja va ishonchlilik','Oʻzingizga yaqin darajadagi oʻyinchilar bilan oʻynang. Ishonchlilik bahosi oʻyinga kelib turadiganlarni ragʻbatlantiradi.']],
+tgTitle:'Telegram orqali kirish',tgText:'Parollar yoʻq. Telefon raqamingizni Telegramdagi Actra botiga yuborasiz va ilovaga qaytasiz. Reklama yoʻq, maʼlumotlaringizni sotmaymiz.',
+ownersTitle:'Maydoningizning butun kuni bitta taqvimda',ownersText:'Ilovadan kelgan va oʻzingiz qabul qilgan bronlar yonma-yon turadi, shuning uchun bir soat ikki marta sotilmaydi.',
+owners:['Joyida va telefon orqali qilingan bronlarni qoʻshing','Kortni kerakli vaqtga yoping','Ish vaqti va narxlarni oʻzingiz belgilang','Hammasini Telegramda boshqaring'],ownersAsk:'Maydoningizni ulash uchun Actraga yozing.',
+calTitle:'Bronlar taqvimi',court1:'Kort 1',court2:'Kort 2',evApp:'Ilovadan bron',evWalk:'Joyida yoki telefon orqali',evOff:'Yopilgan',privacy:'Maxfiylik siyosati',del:'Akkauntni oʻchirish',todo:'Bu yerda aloqa boʻladi'},
+kk:{title:'Actra: алаң брондаңыз, ойнаңыз, серіктес табыңыз',desc:'Ташкент, Алматы және Астанада корт брондаңыз, ойнаңыз, серіктес табыңыз.',
+h1:'Алаң табыңыз. Өз ойыныңызды табыңыз.',pitch:'Ташкентте, Алматыда және Астанада корттар мен алаңдарды брондаңыз, ойындарға қосылыңыз, серіктес табыңыз.',soon:'Actra қолданбасы жақында шығады.',
+toPlayers:'Ойыншыларға',toOwners:'Нысан иелеріне',dayTitle:'Бүгінгі бос алаңдар',dayHint:'Бұл мысал. Уақытты таңдаңыз.',payAtVenue:'Нысанда төлеу',none:'Уақыт таңдалмаған',
+sports:['Футбол','Падел','Теннис','Баскетбол','Волейбол'],padel:'Падел',playersTitle:'«Кім ойнайды?» дегеннен соңғы есепке дейін',gameLevel:'Деңгей 3–4',gameLeft:'1 орын қалды',
+feats:[['Корттар мен алаңдарды брондау','Қаладағы нысандарды қарап, бос уақытты таңдап, бірнеше басуда брондаңыз.'],['Ойындарға қосылу','Ашық ойындарда спорт түрі, уақыты, орны және қажетті деңгей көрсетіледі. Ойынға қосылыңыз немесе өз ойыныңызды жасаңыз.'],['Ойын өтінімдері','Ойыншы жетпей жатыр ма? Өтінім жариялаңыз, басқалар жауап береді.'],['Турнирлер','Серіктеспен тіркеліңіз. Санатта орын болмаса, күту тізіміне жазылыңыз.'],['Деңгей және сенімділік','Деңгейі жақын ойыншылармен ойнаңыз. Сенімділік көрсеткіші ойынға келіп жүретін ойыншыларды ынталандырады.']],
+tgTitle:'Telegram арқылы кіру',tgText:'Құпиясөздер жоқ. Телефон нөміріңізді Telegram-дағы Actra ботына жібересіз де, қолданбаға қайтасыз. Жарнама жоқ, деректеріңізді сатпаймыз.',
+ownersTitle:'Нысаныңыздың бүкіл күні бір күнтізбеде',ownersText:'Қолданбадан түскен және өзіңіз қабылдаған брондаулар қатар тұрады, сондықтан бір сағат екі рет сатылмайды.',
+owners:['Орнында және телефонмен жасалған брондауларды қосыңыз','Алаңды қажет уақытқа жабыңыз','Жұмыс уақыты мен бағаны өзіңіз белгілеңіз','Барлығын Telegram-да басқарыңыз'],ownersAsk:'Нысаныңызды қосу үшін Actra-ға жазыңыз.',
+calTitle:'Брондау күнтізбесі',court1:'1-алаң',court2:'2-алаң',evApp:'Қолданба',evWalk:'Келген немесе телефон арқылы',evOff:'Жабылған',privacy:'Құпиялылық саясаты',del:'Аккаунтты жою',todo:'Байланыс осында болады'}
+};
+var $=function(s){return [].slice.call(document.querySelectorAll(s))},id=function(x){return document.getElementById(x)};
+var cur=null;
+function el(tag,text){var e=document.createElement(tag);e.textContent=text;return e}
+function fill(node,kids){node.textContent='';kids.forEach(function(k){node.appendChild(k)})}
+function sum(){
+var on=$('#slots [aria-pressed=true]').map(function(b){return b.textContent});
+id('picked').textContent=on.length?on.join(', '):T[cur].none;
 }
 function show(c){
-codes.forEach(function(x){
-var s=document.getElementById(x);
-if(s)s.hidden=(x!==c);
-});
-var as=document.querySelectorAll('#langs a');
-for(var i=0;i<as.length;i++)as[i].setAttribute('aria-current',as[i].getAttribute('data-l')===c?'true':'false');
-document.documentElement.lang=c;
+cur=c;var t=T[c];
+document.documentElement.lang=c;document.title=t.title;
+document.querySelector('meta[name=description]').content=t.desc;
+$('[data-t]').forEach(function(e){e.textContent=t[e.getAttribute('data-t')]});
+$('[data-page]').forEach(function(e){e.href=e.getAttribute('data-page')+'#'+c});
+fill(id('sports'),t.sports.map(function(s){return el('li',s)}));
+fill(id('ownerList'),t.owners.map(function(s){return el('li',s)}));
+fill(id('feats'),t.feats.map(function(f){var d=document.createElement('div');d.appendChild(el('dt',f[0]));d.appendChild(el('dd',f[1]));return d}));
+$('[data-contact]').forEach(function(e){
+var k;
+if(CONTACT){k=el('a',CONTACT.text);k.href=CONTACT.href;k.className=e.getAttribute('data-contact')}
+else{k=el('span',t.todo);k.className='todo'}
+fill(e,[k])});
+$('#langs a').forEach(function(a){a.setAttribute('aria-current',a.getAttribute('data-l')===c?'true':'false')});
+sum();
 }
-window.addEventListener('hashchange',function(){show(pick())});
-show(pick());
+function fromHash(){var h=location.hash.slice(1);return T.hasOwnProperty(h)?h:null}
+function start(){var n=(navigator.language||'').slice(0,2).toLowerCase();return fromHash()||(T.hasOwnProperty(n)?n:'ru')}
+// #players and #owners are page sections: they keep the current language.
+window.addEventListener('hashchange',function(){var c=fromHash();if(c)show(c)});
+id('slots').addEventListener('click',function(e){var b=e.target;if(b.tagName!=='BUTTON'||b.disabled)return;
+b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');sum()});
+var man='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.500 8 6.500z"/></svg>';
+id('seats').innerHTML=('<i>'+man+'</i>').repeat(3)+'<i class="free"></i>';
+show(start());
 })();
 </script>
+<noscript><p style="padding:1.5rem">Actra: <a href="privacy.html">Политика конфиденциальности</a>, <a href="delete-account.html">Удаление аккаунта</a></p></noscript>
 </body>
 </html>
