@@ -5,7 +5,7 @@
 ## Progress
 | Status | Wave | Done | Last updated | Next action |
 |---|---|---|---|---|
-| Executing, stopped at the look check | 3 | 4/8 tasks | 2026-12-30 | User looks at the players page; then T5 to T8 |
+| Executing | 6 | 7/8 tasks | 2026-12-30 | Final checks of T8, then show the user; ask about merge/push, later about publishing |
 
 Status values: `Draft – requirement` → `Draft – plan` → `Executing` → `Done` | `Done – partial` | `Blocked`
 Markers: `[ ]` pending · `[~]` in progress · `[x]` done (+evidence) · `[!]` blocked (+reason) · `[-]` dropped
@@ -227,26 +227,35 @@ Waves (at most 2 parallel units, separate files; parallel agents use their own w
 - Ruling: times on the page are 90-minute slots, as on the app screen beside them.
 
 ### T5 — Owners story (wave 4, M5)
-- [ ] Write `test/owners.browser.mjs`: six chapters, the T4 checks, and `Connect my venue` opens the right bot link in four languages. Run → fails.
-- [ ] Write the texts in `owners.js`; build the page. The paper schedule is drawn in HTML/SVG, and its rows straighten into the calendar grid as the visitor scrolls. The walk-in chapter shows the 19:00 slot closing in both the owner's calendar and the player's app. The Telegram chapter frames the calendar screen as a mini app.
-- [ ] `Connect my venue` appears at the start and the end, and as a small bar on phones after the first chapter.
-- [ ] Verify: tests pass; screenshots as in T4. Commit.
+- [x] Write `test/owners.browser.mjs`: six chapters, the T4 checks, and `Connect my venue` opens the right bot link in four languages. Run → fails.
+- [x] Write the texts in `owners.js`; build the page. The paper schedule is drawn in HTML/SVG, and its rows straighten into the calendar grid as the visitor scrolls. The walk-in chapter shows the 19:00 slot closing in both the owner's calendar and the player's app. The Telegram chapter frames the calendar screen as a mini app.
+- [x] `Connect my venue` appears at the start and the end, and as a small bar on phones after the first chapter.
+- [x] Verify: tests pass; screenshots as in T4. Commit.
+
+Evidence: owners tests failed first (13), then 15/15. Rulings: (1) the small button sits in the header on phones, not in a bottom bar, so it never covers text; (2) the statistics chapter speaks of the week, as its screen does.
 
 ### T6 — Opening and About (wave 4, M6)
-- [ ] Write `test/home.browser.mjs` and `test/about.browser.mjs`: both ways in work, city names and promises are readable text, the T4 width and reduced-motion checks. Run → fails.
-- [ ] Opening page: full-screen photo, one line, the ball's flight draws the lime line toward the two choices; then the three cities and "coming soon".
-- [ ] About: why Actra exists, map of the three cities as our own SVG with true relative positions, five sports, promises, contact. No borders drawn on the map, to avoid mistakes on a political subject.
-- [ ] Verify: tests pass; screenshots as in T4. Commit.
+- [x] Write `test/home.browser.mjs` and `test/about.browser.mjs`: both ways in work, city names and promises are readable text, the T4 width and reduced-motion checks. Run → fails.
+- [x] Opening page: full-screen photo, one line, the ball's flight draws the lime line toward the two choices; then the three cities and "coming soon".
+- [x] About: why Actra exists, map of the three cities as our own SVG with true relative positions, five sports, promises, contact. No borders drawn on the map, to avoid mistakes on a political subject.
+- [x] Verify: tests pass; screenshots as in T4. Commit.
+
+Evidence: home 3/3, about 9/9. Rulings: (1) the ball's line is off on upright phones and low screens, where it crossed the text; (2) the About map takes the phone's place in the story.
 
 ### T7 — Finishing touches (wave 5, M7)
-- [ ] Merge both branches; full tests pass.
-- [ ] Tune the line, timing and page transitions so the four pages feel like one piece. Remove any effect that does not help the story.
-- [ ] Remove files of the old page that nothing uses (`Manrope.ttf`, `court.jpg`, `courts-above.jpg`) after checking that the privacy and deletion pages do not need them.
-- [ ] Verify: tests pass. Commit.
+- [x] Merge both branches; full tests pass.
+- [x] Tune the line, timing and page transitions so the four pages feel like one piece. Remove any effect that does not help the story.
+- [x] Remove files of the old page that nothing uses (`Manrope.ttf`, `court.jpg`, `courts-above.jpg`) after checking that the privacy and deletion pages do not need them.
+- [x] Verify: tests pass. Commit.
+Evidence: old font and photos and five unused screens removed after a search; privacy.html and delete-account.html are unchanged. Page changes lost their animation in 18 of 40 tries because Chrome read the rule too late; the rule now stands in each page's head: 0 of 40.
 
 ### T8 — Review and delivery (wave 6, M8)
 - [ ] Run every check in section 6 and record the results here.
-- [ ] Independent reviews: accessibility, speed, language consistency, design. Fix confirmed blocking findings in one round, then rerun the checks they touch.
+- [x] Independent reviews: accessibility, speed, language consistency, design. Fix confirmed blocking findings in one round, then rerun the checks they touch. Evidence: language review (25 findings) and design/access/code review (20, none critical); `test/use.browser.mjs` failed 12 of 13 first, then passed.
+  - Ruling: Uzbek city names stay "Almati, Astana" as in the bot and the store text; the app says "Olmaota, Ostona". Cost if wrong: two words.
+  - Ruling: "write to the bot" removed, because the bot answers free text with a fixed message and nobody reads it.
+  - Ruling: iPhone strip under the story: same dark colour behind it; not seen on a device.
+  - Deferred: the players' game screen says "tomorrow"; old addresses `/#players` and `/#owners` open the top of the opening page; no map without scripts.
 - [ ] Give the user the preview address for their phone. Then ask separately about merging and pushing, and about publishing.
 
 ## 6. Verification
@@ -267,7 +276,8 @@ All work stays on branch `website` until the user approves, so the live site can
 
 ## Revisions
 - 2026-12-30: requirement (sections 1–3) approved by the user.
+- 2026-12-30: look check passed: the user said to build the owners, About us and opening pages; nothing is published.
 - 2026-12-30: plan approved by the user, including downloads and local commits. Work stops at the look check; nothing is published.
 
 ## Handoff
-Requirement approved 2026-12-30; the user chose the scroll story. Sections 4–7 are written and wait for approval. Nothing is built. Current site: `site/index.html` (single file, live on `actra.uz`). The VPS already serves `/players` from `players.html`, so no server change is needed. After approval start at T1. There is a mandatory stop after T4: the user checks the look.
+All four pages are built on branch `website` (worktree `.worktrees/website`); app screens come from branch `website-screens`. Preview: `cd site-tools && npm run serve`, http://localhost:5733. Nothing is merged, pushed or published; each needs the user's own yes. Before publishing: the user confirms that the owner calendar opens from the bot, and that the Tashkent photo is Tashkent. Uzbek and Kazakh still need a native reader. Tested only in Chrome.
