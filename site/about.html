@@ -18,6 +18,8 @@
 d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d.lang==='ru'?'js':'js wait';setTimeout(function(){d.classList.remove('wait')},1000)})(document.documentElement,['uz','ru','kk','en'])
 </script>
 <link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/story.css">
+<link rel="stylesheet" href="assets/css/about.css">
 </head>
 <body>
 <a class="skip" href="#content" data-t="skip">Перейти к содержанию</a>
@@ -41,9 +43,87 @@ d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d
 </div>
 </header>
 <main id="content">
-<div class="wrap" style="padding-block:9rem">
+<section class="open">
+<img src="assets/photos/five-a-side-1800.webp" srcset="assets/photos/five-a-side-800.webp 800w, assets/photos/five-a-side-1800.webp 1800w" sizes="max(100vw,150vh)" alt="" fetchpriority="high">
+<div class="wrap">
 <h1 data-t="h1">Играть должно быть проще, чем договориться</h1>
+<p class="lead" data-t="lead">Actra собирает игроков и площадки в одном месте.</p>
 </div>
+</section>
+
+<section class="talk" data-scene>
+<div class="pin wrap">
+<div>
+<h2 data-t="talk">Сколько сообщений нужно для одной игры?</h2>
+<p class="lead" data-t="talkp">Сегодня игры живут в групповых чатах, а брони в тетради. Мы собрали их в одном месте.</p>
+</div>
+<div class="chat">
+<ul class="bubbles">
+<li style="--i:0" data-t="m1">Кто сегодня играет?</li>
+<li style="--i:1" data-t="m2">Я за</li>
+<li style="--i:2" data-t="m3">А корт есть?</li>
+<li style="--i:3" data-t="m4">Звонил, занято</li>
+<li style="--i:4" data-t="m5">В 19:00 сможете?</li>
+<li style="--i:5" data-t="m6">Одного не хватает</li>
+</ul>
+<p class="game"><b data-t="g1">Падел, 19:00–20:30</b><span data-t="g2">4 из 4 игроков</span></p>
+</div>
+</div>
+</section>
+
+<div data-story>
+<template id="map"><svg class="map" viewBox="0 0 520 720"><path class="route" pathLength="1" d="M80 640C180 660 300 620 384 530C420 400 240 260 166 80"/><g class="city"><circle cx="80" cy="640" r="11"/><text x="80" y="688" text-anchor="middle" data-t="tashkent">Ташкент</text></g><g class="city"><circle cx="384" cy="530" r="11"/><text x="414" y="540" text-anchor="start" data-t="almaty">Алматы</text></g><g class="city"><circle cx="166" cy="80" r="11"/><text x="196" y="90" text-anchor="start" data-t="astana">Астана</text></g></svg></template>
+<div class="chapters">
+<section class="chapter" data-chapter data-photo="tashkent">
+<div class="say">
+<h2 data-t="tashkent">Ташкент</h2>
+<p data-t="tp">Площадки и игры города, цены в сумах.</p>
+</div>
+<figure><img src="assets/photos/tashkent-800.webp" alt="Ташкент на закате" data-t-alt="ta" width="800" height="533" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="almaty">
+<div class="say">
+<h2 data-t="almaty">Алматы</h2>
+<p data-t="ap">Тот же календарь и те же игры, цены в тенге.</p>
+</div>
+<figure><img src="assets/photos/almaty-800.webp" alt="Алматы и горы" data-t-alt="aa" width="800" height="533" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="astana">
+<div class="say">
+<h2 data-t="astana">Астана</h2>
+<p data-t="sp">У каждого города своя таблица рейтинга. Кто первый в вашем?</p>
+</div>
+<figure><img src="assets/photos/astana-800.webp" alt="Астана в сумерках" data-t-alt="sa" width="800" height="533" loading="lazy"></figure>
+</section>
+</div>
+</div>
+
+<section class="sports">
+<div class="wrap">
+<h2 data-t="sports">Пять видов спорта</h2>
+<ul><li data-t="s1">Футбол</li><li data-t="s2">Падел</li><li data-t="s3">Теннис</li><li data-t="s4">Баскетбол</li><li data-t="s5">Волейбол</li></ul>
+</div>
+</section>
+
+<section class="promises">
+<div class="wrap">
+<h2 data-t="prom">Что мы обещаем</h2>
+<ul>
+<li><h3 data-t="q1">Один час не продаётся дважды</h3><p data-t="q1p">Брони из приложения и с площадки в одном календаре.</p></li>
+<li><h3 data-t="q2">Оплата на самой площадке</h3><p data-t="q2p">Приложение не спрашивает номер карты.</p></li>
+<li><h3 data-t="q3">Мы не продаём ваши данные</h3><p data-t="q3p">Какие данные нужны и зачем, написано в политике конфиденциальности.</p></li>
+<li><h3 data-t="q4">Вход без паролей</h3><p data-t="q4p">Вы входите через Telegram, запоминать нечего.</p></li>
+</ul>
+</div>
+</section>
+
+<section class="shut">
+<img src="assets/photos/hero-1800.webp" srcset="assets/photos/hero-800.webp 800w, assets/photos/hero-1800.webp 1800w" sizes="max(100vw,150vh)" alt="" loading="lazy">
+<div class="wrap">
+<h2 data-t="end">Есть вопрос? Напишите нам.</h2>
+<a class="btn" href="https://t.me/actraapp">@actraapp</a>
+</div>
+</section>
 </main>
 <footer class="foot">
 <div class="wrap">
@@ -56,6 +136,7 @@ d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d
 <script src="assets/js/i18n.js"></script>
 <script src="assets/i18n/common.js"></script>
 <script src="assets/i18n/about.js"></script>
+<script src="assets/js/story.js"></script>
 <script src="assets/js/nav.js"></script>
 </body>
 </html>

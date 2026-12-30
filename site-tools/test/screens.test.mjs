@@ -8,10 +8,8 @@ import test from 'node:test';
 const root = new URL('../../site/assets/screens/', import.meta.url);
 const MAX_BYTES = 70_000;
 const LANGS = ['uz', 'ru', 'kk', 'en'];
-const NAMES = [
-  'home', 'venues', 'venue', 'slots', 'summary', 'game', 'request', 'profile',
-  'score', 'leaderboard', 'tournament', 'bracket', 'calendar', 'walkin', 'prices', 'dashboard',
-];
+// The ones the pages show. The capture script can take more of them.
+const NAMES = ['home', 'venue', 'slots', 'game', 'profile', 'leaderboard', 'bracket', 'calendar', 'walkin', 'prices', 'dashboard'];
 
 /** Width and height from a WebP header (lossy, lossless or extended). */
 function webpSize(b) {

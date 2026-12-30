@@ -36,6 +36,17 @@
 .lost{display:none;position:absolute;inset:0;padding:2rem 1.4rem;color:var(--ink);font-weight:650;font-size:1.05rem}
 .failed .lost{display:block}.failed img{visibility:hidden}
 
+.phone{transition:opacity .5s,transform .65s var(--ease)}
+.phone.away{opacity:0;transform:scale(.88)}
+/* A bar over the screen, such as the one Telegram adds */
+.over{display:flex;align-items:center;gap:.6rem;height:2.9rem;padding-inline:1rem;background:#fff;color:var(--ink);font-size:.9rem;border-bottom:1px solid #d5dedb}
+.over b{font-weight:750}.over span{color:var(--slate)}
+.over::before{content:"";width:.8rem;height:.8rem;background:linear-gradient(45deg,transparent 44%,var(--ink) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--ink) 44% 56%,transparent 56%)}
+figure:has(.over){width:min(19rem,78vw);border-radius:2rem;overflow:hidden}
+.screen .over{position:relative;z-index:1;transform:translateY(-100%);transition:transform .45s .35s var(--ease)}
+.screen.has-over img{margin-top:-2.9rem;transition:margin .45s .35s var(--ease)}
+.screen.on .over{transform:none}.screen.on.has-over img{margin-top:0}
+
 /* Text beside the phone */
 .live .chapter{display:flex;align-items:center;min-height:125vh;min-height:125svh;padding-block:0;max-width:96rem;pointer-events:none}
 .live .say{width:min(44%,40rem);opacity:0;transition:opacity .4s;pointer-events:auto}

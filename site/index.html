@@ -18,6 +18,8 @@
 d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d.lang==='ru'?'js':'js wait';setTimeout(function(){d.classList.remove('wait')},1000)})(document.documentElement,['uz','ru','kk','en'])
 </script>
 <link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/story.css">
+<link rel="stylesheet" href="assets/css/home.css">
 </head>
 <body>
 <a class="skip" href="#content" data-t="skip">Перейти к содержанию</a>
@@ -41,9 +43,36 @@ d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d
 </div>
 </header>
 <main id="content">
-<div class="wrap" style="padding-block:9rem">
+<section class="open">
+<img src="assets/photos/hero-1800.webp" srcset="assets/photos/hero-800.webp 800w, assets/photos/hero-1800.webp 1800w" sizes="max(100vw,150vh)" alt="" fetchpriority="high">
+<svg class="flight" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path pathLength="1" d="M1470 250C1180 40 960 250 900 806C850 610 740 610 680 806"/></svg>
+<div class="wrap">
 <h1 data-t="h1">Сегодня играем?</h1>
+<p class="lead" data-t="lead">Корт, игра и партнёры в одном приложении. Ташкент, Алматы, Астана.</p>
+<p class="choose"><a class="btn" href="players" data-page="players" data-t="play">Я играю</a><a class="btn quiet" href="owners" data-page="owners" data-t="own">У меня площадка</a></p>
 </div>
+</section>
+<div class="ways">
+<a class="way" href="players" data-page="players">
+<img src="assets/photos/sunset-court-1800.webp" srcset="assets/photos/sunset-court-800.webp 800w, assets/photos/sunset-court-1800.webp 1800w" sizes="(max-width:52rem) 100vw, 60vw" alt="" loading="lazy">
+<span class="tell"><strong data-t="wp">История одного вечера</strong><span data-t="wpt">От вопроса «кто играет?» до финального счёта.</span></span>
+<img class="peek" data-screen="home" src="assets/screens/ru/home.webp" alt="Главная Actra" data-t-alt="ap" width="780" height="1688" loading="lazy">
+</a>
+<a class="way" href="owners" data-page="owners">
+<img src="assets/photos/venue-morning-1800.webp" srcset="assets/photos/venue-morning-800.webp 800w, assets/photos/venue-morning-1800.webp 1800w" sizes="(max-width:52rem) 100vw, 60vw" alt="" loading="lazy">
+<span class="tell"><strong data-t="wo">История одного рабочего дня</strong><span data-t="wot">От бумажной тетради до одного календаря.</span></span>
+<img class="peek" data-screen="calendar" src="assets/screens/ru/calendar.webp" alt="Календарь броней в Actra" data-t-alt="ao" width="780" height="1688" loading="lazy">
+</a>
+</div>
+<section class="cities">
+<div class="wrap"><h2 data-t="cities">Три города, одна игра</h2></div>
+<ul>
+<li><img src="assets/photos/tashkent-1800.webp" srcset="assets/photos/tashkent-800.webp 800w, assets/photos/tashkent-1800.webp 1800w" sizes="(max-width:52rem) 100vw, 34vw" alt="" loading="lazy"><b data-t="tashkent">Ташкент</b></li>
+<li><img src="assets/photos/almaty-1800.webp" srcset="assets/photos/almaty-800.webp 800w, assets/photos/almaty-1800.webp 1800w" sizes="(max-width:52rem) 100vw, 34vw" alt="" loading="lazy"><b data-t="almaty">Алматы</b></li>
+<li><img src="assets/photos/astana-1800.webp" srcset="assets/photos/astana-800.webp 800w, assets/photos/astana-1800.webp 1800w" sizes="(max-width:52rem) 100vw, 34vw" alt="" loading="lazy"><b data-t="astana">Астана</b></li>
+</ul>
+<div class="wrap soon"><p><span data-t="soon">Приложение скоро выйдет. Пока пишите в бот:</span> <a href="https://t.me/actraapp">@actraapp</a></p><p class="small" data-t="note">Имена, площадки и цены на экранах приведены для примера.</p></div>
+</section>
 </main>
 <footer class="foot">
 <div class="wrap">

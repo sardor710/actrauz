@@ -1,0 +1,38 @@
+.open h1{max-width:13ch;font-size:clamp(2.5rem,min(7vw,12vh),6.4rem)}
+.open .btn{margin-top:1.8rem}
+
+/* The paper schedule. Its rows lie crooked and straighten while scrolling. */
+.paper{color:#1f3d78;max-width:min(26rem,86vw)}
+.paper .sheet{fill:#f4f1e6}
+.paper text{font:650 13px Onest,system-ui,sans-serif;fill:#5b6468;font-variant-numeric:tabular-nums}
+.paper .day{font-size:17px}
+.paper .rule,.paper .cols{fill:none;stroke:#b9c3c4;stroke-width:1.2}
+.paper .ink{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.paper .two{stroke:#2b2b2b}
+.paper .ring{fill:none;stroke:#d0342c;stroke-width:3;stroke-linecap:round}
+.paper g{transform-box:fill-box;transform-origin:0 50%;transform:rotate(calc(var(--t)*(1 - var(--p,0))))}
+.stage .paper{position:absolute;max-width:none;height:min(78svh,46rem);width:auto;aspect-ratio:400/560;left:57%;top:calc(50% + var(--bar)/2);translate:0 -50%;rotate:calc(-5deg*(1 - var(--p,0)));box-shadow:0 2rem 4rem rgba(0,0,0,.4);opacity:0;scale:.62;visibility:hidden;transition:opacity .45s,scale .6s var(--ease),visibility 0s .6s}
+.stage .paper.on{opacity:1;scale:1;visibility:visible;transition:opacity .45s,scale .6s var(--ease)}
+
+/* One hour, seen from both sides */
+.both{display:flex;gap:.8rem;margin-top:1.4rem;max-width:30rem}
+.both>div{flex:1;min-width:0}
+.both dt{font-size:.92rem;color:#c3d1d9;line-height:1.25}
+.both dd{display:grid;grid-template-columns:auto 1fr;align-items:center;margin-top:.4rem;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.both b,.both span{padding:.6rem .8rem}
+.both b{background:var(--deep);border-radius:.8rem 0 0 .8rem;font-weight:700}
+.both span{grid-area:1/2;border-radius:0 .8rem .8rem 0;font-weight:700;--done:clamp(0,calc((var(--p,1) - .42)*14),1)}
+.both .free{background:var(--green);color:#04140b;opacity:calc(1 - var(--done))}
+.both .taken{background:var(--chalk);color:var(--ink);opacity:var(--done)}
+
+.quick{display:none}
+@media (max-width:60rem){
+  .js .quick{position:fixed;z-index:11;top:calc((var(--bar) - 2.75rem)/2);right:calc(var(--pad) + 2.8rem);display:flex;align-items:center;height:2.75rem;padding-inline:1.1rem;border-radius:999px;background:var(--lime);color:var(--ink);font-weight:750;font-size:.95rem;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+  .js .quick.show{opacity:1;visibility:visible;transition:opacity .25s}
+  body:has(#menu.open) .quick{opacity:0;visibility:hidden}
+}
+@media (max-width:52rem) and (orientation:portrait){
+  .stage .paper{left:50%;translate:-50% 0;top:calc(var(--bar) + 1.1rem);height:calc(100svh - var(--say) - var(--bar) - 2.6rem)}
+  .both{margin-top:.8rem}.both b,.both span{padding:.5rem .7rem;font-size:.98rem}.both dt{font-size:.85rem}
+}
+@media (max-height:30rem){.both{margin-top:.6rem}.both dd{margin-top:.2rem}.both b,.both span{padding:.35rem .6rem}}

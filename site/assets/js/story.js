@@ -1,10 +1,26 @@
+// A scroll scene ([data-scene]) only gets its progress: --s, 0-1.
+//
 // A scroll story. The page works without this file: each [data-chapter] has
 // its text and its picture. Here the pictures move into one pinned phone, and
 // the scroll position goes to CSS: data-active on the story, --s (0-1, whole
-// story) and --p (0-1, this chapter). Loaded before nav.js fills in the texts.
+// story) and --p (0-1, this chapter). A figure may hold a drawing (.prop)
+// instead of a picture: the phone steps aside for it. A <template id="map">
+// takes the place of the phone in the whole story. Loaded before nav.js fills in the texts.
 (function () {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  [].forEach.call(document.querySelectorAll('[data-scene]'), function (scene) {
+    scene.classList.add('live');
+    function move() {
+      var r = scene.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) scene.style.setProperty('--s', clamp(-r.top / (r.height - innerHeight)).toFixed(4));
+    }
+    addEventListener('scroll', function () { requestAnimationFrame(move); }, { passive: true });
+    addEventListener('resize', move);
+    move();
+  });
   var story = document.querySelector('[data-story]');
-  if (!story || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (!story) return;
   var chapters = [].slice.call(story.querySelectorAll('[data-chapter]'));
   function make(cls, parent) { var e = document.createElement('div'); e.className = cls; if (parent) parent.appendChild(e); return e; }
 
@@ -12,17 +28,23 @@
   stage.setAttribute('aria-hidden', 'true');
   var photos = make('photos', stage), line = document.getElementById('line');
   if (line) stage.appendChild(line.content.cloneNode(true));
-  var glass = make('glass', make('phone', stage));
+  var map = document.getElementById('map'), phone, glass;
+  if (map) stage.appendChild(map.content.cloneNode(true));
+  else { phone = make('phone', stage); glass = make('glass', phone); }
 
   var layers = {}, screens = chapters.map(function (c) {
     var name = c.getAttribute('data-photo');
     if (!layers[name]) { layers[name] = document.createElement('img'); layers[name].alt = ''; photos.appendChild(layers[name]); }
-    var box = make('screen', glass), img = c.querySelector('figure img').cloneNode(false), lost = document.createElement('p');
+    if (map) return null;
+    var prop = c.querySelector('figure .prop');
+    if (prop) { prop = prop.cloneNode(true); prop.removeAttribute('role'); prop.removeAttribute('data-t-label'); return { box: stage.appendChild(prop) }; }
+    var over = c.querySelector('figure .over'), box = make('screen', glass), img = c.querySelector('figure img').cloneNode(false), lost = document.createElement('p');
     lost.className = 'lost';
     lost.setAttribute('data-t', img.getAttribute('data-t-alt'));
     img.removeAttribute('data-t-alt'); img.removeAttribute('loading'); img.alt = '';
     img.addEventListener('error', function () { box.classList.add('failed'); });
     img.addEventListener('load', function () { box.classList.remove('failed'); update(); });
+    if (over) { box.appendChild(over.cloneNode(true)); box.classList.add('has-over'); }
     box.appendChild(img); box.appendChild(lost);
     return { box: box, img: img };
   });
@@ -34,7 +56,6 @@
     if (l && !l.getAttribute('src')) l.src = 'assets/photos/' + c.getAttribute('data-photo') + (innerWidth > 700 ? '-1800' : '-800') + '.webp';
   }
   var active = -1, waiting = false;
-  function clamp(v) { return Math.max(0, Math.min(1, v)); }
   function update() {
     waiting = false;
     var h = innerHeight, box = story.getBoundingClientRect(), say = chapters[0].querySelector('.say');
@@ -47,12 +68,15 @@
       active = now;
       story.setAttribute('data-active', now);
       chapters.forEach(function (c, i) { c.classList.toggle('on', i === now); });
-      screens.forEach(function (s, i) { s.box.classList.toggle('on', i === now); s.box.classList.toggle('gone', i < now); });
+      if (phone) phone.classList.toggle('away', !screens[now].img);
+      screens.forEach(function (s, i) { if (!s) return; s.box.classList.toggle('on', i === now); s.box.classList.toggle('gone', i < now); });
       for (var n in layers) layers[n].classList.toggle('on', n === chapters[now].getAttribute('data-photo'));
       near(now); near(now + 1); near(now - 1);
     }
-    var p = clamp((start - tops[now].top) / tops[now].height), img = screens[now].img;
+    var p = clamp((start - tops[now].top) / tops[now].height), shown = screens[now], img = shown && shown.img;
     chapters[now].style.setProperty('--p', p.toFixed(4));
+    if (shown && !img) shown.box.style.setProperty('--p', p.toFixed(4));
+    if (!img) return;
     // A screen taller than the phone's window slides as the visitor scrolls.
     var rest = Math.max(0, img.offsetHeight - glass.offsetHeight);
     img.style.transform = 'translate3d(0,' + (-rest * clamp(p * 1.5 - 0.25)).toFixed(1) + 'px,0)';

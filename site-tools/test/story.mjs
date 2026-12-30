@@ -1,4 +1,5 @@
-// What every scroll story must do. Used by the page tests.
+// What every scroll story must do. Used by the page tests. `screens` has one
+// name per chapter; null is a chapter with a drawing instead of a screen.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addressOf, languages } from './helpers.mjs';
@@ -27,6 +28,7 @@ export function storyTests(getO, name, screens) {
       assert.equal(await p.locator('[data-chapter]').count(), screens.length);
       for (const [i, s] of screens.entries()) {
         await toChapter(p, i);
+        if (!s) { assert.ok(await p.locator('.stage .prop.on').isVisible()); assert.equal((await shown(p)).active, String(i)); continue; }
         assert.deepEqual(await shown(p), { active: String(i), count: 1, src: `assets/screens/kk/${s}.webp`, loaded: true });
       }
       assert.deepEqual(p.problems, []);
@@ -52,9 +54,10 @@ export function storyTests(getO, name, screens) {
         for (let i = 0; i < screens.length; i++) {
           await toChapter(p, i);
           const r = await p.evaluate((n) => {
-            const say = document.querySelectorAll('[data-chapter] .say')[n].getBoundingClientRect(), phone = document.querySelector('.stage .phone').getBoundingClientRect();
+            const say = document.querySelectorAll('[data-chapter] .say')[n].getBoundingClientRect(), phone = document.querySelector('.stage .phone').getBoundingClientRect(), prop = document.querySelector('.stage .prop.on')?.getBoundingClientRect();
+            const clear = (b) => say.right <= b.left + 1 || say.left >= b.right - 1 || say.top >= b.bottom - 1;
             const inner = [...document.querySelectorAll('[data-chapter] .say')[n].children].at(-1).getBoundingClientRect();
-            return { apart: say.right <= phone.left + 1 || say.left >= phone.right - 1 || say.top >= phone.bottom - 1, top: say.top, bottom: Math.max(say.bottom, inner.bottom), h: innerHeight, w: phone.width };
+            return { apart: clear(phone) && (!prop || clear(prop)), top: say.top, bottom: Math.max(say.bottom, inner.bottom), h: innerHeight, w: phone.width };
           }, i);
           assert.ok(r.apart, `${l} chapter ${i + 1}: covered ${JSON.stringify(r)}`);
           assert.ok(r.bottom <= r.h + 1 && r.top >= 0, `${l} chapter ${i + 1}: text leaves the screen ${JSON.stringify(r)}`);
@@ -68,11 +71,12 @@ export function storyTests(getO, name, screens) {
   test(`${name}: animations off: every chapter keeps its picture and nothing is pinned`, async () => {
     const p = await go({ reduced: true });
     assert.equal(await p.locator('.stage').count(), 0);
-    const imgs = p.locator('[data-chapter] figure img');
+    const figures = p.locator('[data-chapter] figure');
     for (let i = 0; i < screens.length; i++) {
-      await imgs.nth(i).scrollIntoViewIfNeeded();
-      assert.ok(await imgs.nth(i).isVisible());
-      assert.ok((await imgs.nth(i).getAttribute('src')).endsWith(`/${screens[i]}.webp`));
+      const pic = figures.nth(i).locator(screens[i] ? 'img' : '.prop');
+      await pic.scrollIntoViewIfNeeded();
+      assert.ok(await pic.isVisible());
+      if (screens[i]) assert.ok((await pic.getAttribute('src')).endsWith(`/${screens[i]}.webp`));
       assert.equal(await p.locator('[data-chapter] .say').nth(i).evaluate((e) => getComputedStyle(e).opacity), '1');
     }
     await p.context().close();

@@ -18,6 +18,8 @@
 d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d.lang==='ru'?'js':'js wait';setTimeout(function(){d.classList.remove('wait')},1000)})(document.documentElement,['uz','ru','kk','en'])
 </script>
 <link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/story.css">
+<link rel="stylesheet" href="assets/css/owners.css">
 </head>
 <body>
 <a class="skip" href="#content" data-t="skip">Перейти к содержанию</a>
@@ -41,10 +43,94 @@ d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d
 </div>
 </header>
 <main id="content">
-<div class="wrap" style="padding-block:9rem">
-<h1 data-t="h1">Весь день в одном календаре</h1>
-<a class="btn" data-bot="venue" href="https://t.me/actraapp?start=venue_ru" data-t="connect">Подключить площадку</a>
+<section class="open">
+<img src="assets/photos/venue-morning-1800.webp" srcset="assets/photos/venue-morning-800.webp 800w, assets/photos/venue-morning-1800.webp 1800w" sizes="max(100vw,150vh)" alt="" fetchpriority="high">
+<div class="wrap">
+<h1 data-t="h1">Весь день площадки в одном календаре</h1>
+<p class="lead" data-t="lead">Вместо тетради, звонков и переписки. С утра и до закрытия.</p>
+<a class="btn" href="https://t.me/actraapp?start=venue_ru" data-bot="venue" data-t="connect">Подключить площадку</a>
 </div>
+</section>
+<a class="quick" href="https://t.me/actraapp?start=venue_ru" data-bot="venue" data-t="quick">Подключить</a>
+
+<div data-story>
+<template id="line"><svg class="line wide" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMax slice"><path pathLength="1" d="M-20 852H742V112H1398V297H742V482H1398V667H742V852H1398V112"/></svg><svg class="line tall" viewBox="0 0 390 480" preserveAspectRatio="xMidYMax slice"><path pathLength="1" d="M-10 477V120H400V210H-10V300H400V390H-10V477H400"/></svg></template>
+<div class="chapters">
+<section class="chapter" data-chapter data-photo="venue-morning">
+<div class="say">
+<time class="when">07:30</time>
+<h2 data-t="c1">19:00 записали дважды</h2>
+<p data-t="p1">Один клиент позвонил, другой написал. Тетрадь скажет об этом вечером, когда придут оба.</p>
+</div>
+<figure><svg class="prop paper" role="img" aria-label="Бумажное расписание: на 19:00 записаны двое" data-t-label="a1" viewBox="0 0 400 560"><rect class="sheet" width="400" height="560" rx="6"/><path class="cols" d="M80 40V540M180 40V540M278 40V540"/><text class="day" x="122" y="42">5</text><text class="day" x="222" y="42">6</text><text class="day" x="322" y="42">7</text>
+<g style="--t:1.1deg"><path class="rule" d="M20 108H380"/><text x="24" y="98">07:00</text><path class="ink" d="M92 96c5.7 -5.9 7.2 -16.8 3.9 -16.8s-3.1 13.4 2.4 16.1c6.1 -2.5 7.8 -7.0 4.2 -7.0s-3.4 5.6 2.6 7.0c5.4 -2.3 7.0 -6.7 3.7 -6.7s-3.0 5.4 2.3 7.0c6.3 -5.8 8.0 -16.5 4.3 -16.5s-3.5 13.2 2.6 17.0c5.4 -2.2 7.0 -6.2 3.7 -6.2s-3.0 5.0 2.3 6.6c6.0 -2.6 7.7 -7.4 4.2 -7.4s-3.3 5.9 2.5 7.0q6 1 10-4"/></g>
+<g style="--t:0.1deg"><path class="rule" d="M20 152H380"/><text x="24" y="142">08:30</text><path class="ink" d="M190 140c5.0 -6.4 6.4 -18.2 3.4 -18.2s-2.8 14.5 2.1 17.7c5.0 -2.7 6.4 -7.8 3.4 -7.8s-2.8 6.2 2.1 7.6c5.2 -2.6 6.6 -7.3 3.6 -7.3s-2.9 5.8 2.2 7.5c7.0 -2.4 8.9 -6.8 4.8 -6.8s-3.9 5.4 2.9 6.0c7.1 -2.8 9.1 -8.0 4.9 -8.0s-3.9 6.4 3.0 7.7c7.1 -6.4 9.1 -18.2 4.9 -18.2s-3.9 14.6 3.0 18.6c5.9 -2.8 7.6 -8.0 4.1 -8.0s-3.3 6.4 2.5 7.6q6 1 10-4"/></g>
+<g style="--t:2.0deg"><path class="rule" d="M20 196H380"/><text x="24" y="186">10:00</text><path class="ink" d="M92 184c7.1 -5.3 9.1 -15.1 4.9 -15.1s-3.9 12.1 3.0 15.6c5.0 -2.9 6.3 -8.2 3.4 -8.2s-2.8 6.5 2.1 8.5c6.5 -2.6 8.3 -7.4 4.5 -7.4s-3.6 5.9 2.7 7.4c7.0 -2.5 9.0 -7.1 4.8 -7.1s-3.9 5.7 3.0 7.9c6.1 -2.8 7.8 -8.0 4.2 -8.0s-3.4 6.4 2.6 7.6c6.8 -5.3 8.7 -15.2 4.7 -15.2s-3.8 12.2 2.9 14.6c5.8 -2.6 7.4 -7.4 4.0 -7.4s-3.2 5.9 2.4 7.3c5.3 -5.8 6.8 -16.5 3.7 -16.5s-3.0 13.2 2.3 16.6q6 1 10-4M288 184c5.2 -6.5 6.6 -18.7 3.6 -18.7s-2.9 15.0 2.2 19.5c6.2 -2.8 7.9 -7.9 4.3 -7.9s-3.5 6.3 2.6 7.7c6.1 -2.7 7.8 -7.6 4.2 -7.6s-3.4 6.1 2.6 7.3c7.1 -2.3 9.1 -6.6 4.9 -6.6s-4.0 5.3 3.0 6.8c5.3 -2.2 6.8 -6.4 3.7 -6.4s-2.9 5.1 2.2 7.1c6.8 -2.4 8.7 -6.7 4.7 -6.7s-3.8 5.4 2.9 6.5c6.1 -2.5 7.8 -7.2 4.2 -7.2s-3.4 5.8 2.6 6.8c6.9 -6.4 8.8 -18.2 4.8 -18.2s-3.8 14.6 2.9 17.8q6 1 10-4"/></g>
+<g style="--t:-2.4deg"><path class="rule" d="M20 240H380"/><text x="24" y="230">11:30</text><path class="ink" d="M92 228c6.9 -5.7 8.8 -16.4 4.7 -16.4s-3.8 13.1 2.9 16.3c5.0 -5.3 6.4 -15.1 3.5 -15.1s-2.8 12.1 2.1 15.2c5.7 -2.8 7.2 -8.0 3.9 -8.0s-3.1 6.4 2.4 8.2c6.7 -2.5 8.5 -7.2 4.6 -7.2s-3.7 5.8 2.8 6.7c5.5 -2.5 7.0 -7.2 3.8 -7.2s-3.1 5.8 2.3 6.9c6.0 -2.6 7.6 -7.6 4.1 -7.6s-3.3 6.0 2.5 7.2c5.2 -2.5 6.7 -7.3 3.6 -7.3s-2.9 5.8 2.2 7.5c6.2 -2.5 7.9 -7.2 4.3 -7.2s-3.5 5.8 2.6 6.8c5.2 -2.4 6.6 -6.9 3.6 -6.9s-2.9 5.5 2.2 7.0q6 1 10-4M288 228c6.1 -5.5 7.8 -15.8 4.2 -15.8s-3.4 12.6 2.6 16.5c6.8 -2.2 8.7 -6.4 4.7 -6.4s-3.8 5.1 2.9 6.9c5.6 -2.3 7.1 -6.6 3.8 -6.6s-3.1 5.3 2.4 6.2c6.5 -2.9 8.3 -8.3 4.5 -8.3s-3.6 6.6 2.7 8.4c5.9 -2.5 7.6 -7.3 4.1 -7.3s-3.3 5.8 2.5 7.7c6.7 -6.3 8.6 -18.1 4.6 -18.1s-3.7 14.5 2.8 17.4c6.3 -2.5 8.1 -7.2 4.4 -7.2s-3.5 5.8 2.7 6.4q6 1 10-4"/></g>
+<g style="--t:2.1deg"><path class="rule" d="M20 284H380"/><text x="24" y="274">13:00</text><path class="ink" d="M92 272c7.0 -6.6 8.9 -18.9 4.8 -18.9s-3.9 15.1 2.9 18.5c6.0 -5.8 7.7 -16.5 4.1 -16.5s-3.3 13.2 2.5 17.3c5.4 -2.5 6.9 -7.2 3.7 -7.2s-3.0 5.7 2.3 7.3c5.7 -3.0 7.2 -8.5 3.9 -8.5s-3.1 6.8 2.4 7.8c6.8 -2.9 8.7 -8.4 4.7 -8.4s-3.8 6.7 2.9 7.7c6.9 -2.7 8.8 -7.8 4.7 -7.8s-3.8 6.2 2.9 7.8c7.0 -2.3 8.9 -6.5 4.8 -6.5s-3.9 5.2 3.0 6.7c5.7 -6.0 7.3 -17.2 3.9 -17.2s-3.2 13.8 2.4 17.4c6.2 -2.1 7.9 -6.1 4.3 -6.1s-3.5 4.9 2.6 6.7q6 1 10-4M190 272c5.3 -6.3 6.8 -18.1 3.7 -18.1s-2.9 14.5 2.2 17.6c5.2 -2.8 6.6 -7.9 3.6 -7.9s-2.9 6.3 2.2 8.3c5.7 -2.4 7.3 -6.9 3.9 -6.9s-3.2 5.6 2.4 7.0c6.1 -2.2 7.8 -6.2 4.2 -6.2s-3.4 5.0 2.6 6.7c7.1 -2.6 9.1 -7.3 4.9 -7.3s-3.9 5.9 3.0 7.9c6.0 -2.9 7.7 -8.3 4.1 -8.3s-3.3 6.6 2.5 8.5c5.3 -2.8 6.7 -8.1 3.6 -8.1s-2.9 6.5 2.2 8.7c7.2 -5.7 9.2 -16.3 4.9 -16.3s-4.0 13.0 3.0 16.6c5.0 -2.8 6.3 -7.9 3.4 -7.9s-2.8 6.4 2.1 7.2q6 1 10-4M288 272c6.1 -5.3 7.8 -15.0 4.2 -15.0s-3.4 12.0 2.6 15.2c5.5 -2.5 7.1 -7.2 3.8 -7.2s-3.1 5.8 2.3 6.7c5.0 -2.2 6.4 -6.3 3.5 -6.3s-2.8 5.0 2.1 6.9c5.7 -2.9 7.3 -8.3 4.0 -8.3s-3.2 6.7 2.4 8.1c6.0 -2.3 7.7 -6.7 4.1 -6.7s-3.3 5.4 2.5 6.6c6.3 -2.9 8.1 -8.4 4.4 -8.4s-3.5 6.7 2.7 7.8c6.4 -2.6 8.2 -7.6 4.4 -7.6s-3.6 6.0 2.7 6.9c5.2 -5.4 6.6 -15.5 3.6 -15.5s-2.9 12.4 2.2 16.0q6 1 10-4"/></g>
+<g style="--t:0.2deg"><path class="rule" d="M20 328H380"/><text x="24" y="318">14:30</text></g>
+<g style="--t:0.2deg"><path class="rule" d="M20 372H380"/><text x="24" y="362">16:00</text><path class="ink" d="M92 360c6.1 -5.3 7.8 -15.1 4.2 -15.1s-3.4 12.1 2.6 14.9c5.2 -2.9 6.6 -8.4 3.6 -8.4s-2.9 6.7 2.2 8.7c6.2 -2.8 8.0 -8.1 4.3 -8.1s-3.5 6.5 2.6 7.5c6.4 -3.0 8.2 -8.5 4.4 -8.5s-3.6 6.8 2.7 8.8c5.8 -2.3 7.4 -6.7 4.0 -6.7s-3.2 5.4 2.4 7.5c6.1 -2.6 7.8 -7.5 4.2 -7.5s-3.4 6.0 2.6 7.5c5.8 -2.4 7.4 -6.7 4.0 -6.7s-3.2 5.4 2.5 7.2c6.4 -5.9 8.1 -16.9 4.4 -16.9s-3.5 13.5 2.7 17.2c5.7 -2.8 7.3 -7.9 3.9 -7.9s-3.2 6.4 2.4 7.9q6 1 10-4"/></g>
+<g style="--t:1.2deg"><path class="rule" d="M20 416H380"/><text x="24" y="406">17:30</text></g>
+<g style="--t:2.0deg"><path class="rule" d="M20 460H380"/><text x="24" y="450">19:00</text><path class="ink" d="M288 448c5.2 -5.4 6.7 -15.5 3.6 -15.5s-2.9 12.4 2.2 15.5c5.9 -2.8 7.5 -8.0 4.1 -8.0s-3.3 6.4 2.5 8.0c6.9 -2.7 8.8 -7.8 4.7 -7.8s-3.8 6.3 2.9 7.2c5.5 -2.9 7.0 -8.3 3.8 -8.3s-3.0 6.6 2.3 7.9c5.1 -6.5 6.5 -18.4 3.5 -18.4s-2.8 14.8 2.2 18.9c6.4 -2.5 8.2 -7.1 4.4 -7.1s-3.6 5.7 2.7 6.3c5.1 -2.4 6.5 -7.0 3.5 -7.0s-2.8 5.6 2.2 6.7c6.5 -2.2 8.3 -6.2 4.5 -6.2s-3.6 4.9 2.7 5.8c6.9 -2.7 8.8 -7.7 4.7 -7.7s-3.8 6.1 2.9 7.9c7.1 -2.8 9.1 -8.0 4.9 -8.0s-3.9 6.4 3.0 8.4q6 1 10-4"/><path class="ink" d="M90 438c5.0 -5.5 6.4 -15.7 3.4 -15.7s-2.8 12.5 2.1 15.0c7.0 -5.4 9.0 -15.4 4.9 -15.4s-3.9 12.3 3.0 15.7c6.4 -2.3 8.1 -6.7 4.4 -6.7s-3.5 5.4 2.7 5.9c6.7 -2.3 8.5 -6.6 4.6 -6.6s-3.7 5.3 2.8 7.0c5.9 -2.8 7.5 -8.0 4.0 -8.0s-3.3 6.4 2.5 7.6c5.1 -2.7 6.5 -7.6 3.5 -7.6s-2.8 6.1 2.2 7.3q6 1 10-4"/><path class="ink two" d="M94 457c5.1 -6.5 6.5 -18.5 3.5 -18.5s-2.8 14.8 2.1 18.5c7.1 -2.8 9.0 -8.0 4.9 -8.0s-3.9 6.4 3.0 8.2c5.1 -2.8 6.5 -8.0 3.5 -8.0s-2.8 6.4 2.2 7.9c7.2 -2.7 9.2 -7.8 4.9 -7.8s-4.0 6.3 3.0 7.5c7.0 -2.3 8.9 -6.6 4.8 -6.6s-3.9 5.3 2.9 6.2c5.1 -2.9 6.6 -8.3 3.5 -8.3s-2.9 6.7 2.2 9.1c5.9 -6.0 7.5 -17.2 4.0 -17.2s-3.3 13.8 2.5 16.6c6.2 -6.3 7.9 -17.9 4.2 -17.9s-3.4 14.3 2.6 17.8q6 1 10-4"/><path class="ring" d="M84 442C84 410 176 414 174 446C172 474 80 474 86 438"/></g>
+<g style="--t:0.6deg"><path class="rule" d="M20 504H380"/><text x="24" y="494">20:30</text><path class="ink" d="M190 492c6.7 -6.3 8.5 -18.1 4.6 -18.1s-3.7 14.5 2.8 18.8c5.5 -2.6 7.1 -7.4 3.8 -7.4s-3.1 5.9 2.3 6.6c6.4 -2.9 8.2 -8.3 4.4 -8.3s-3.6 6.6 2.7 7.7c5.7 -6.2 7.3 -17.6 4.0 -17.6s-3.2 14.1 2.4 17.6c6.9 -2.7 8.8 -7.6 4.7 -7.6s-3.8 6.1 2.9 8.3c5.7 -5.8 7.3 -16.7 3.9 -16.7s-3.2 13.3 2.4 16.1c5.2 -2.4 6.7 -6.8 3.6 -6.8s-2.9 5.5 2.2 6.8c5.7 -2.4 7.3 -7.0 3.9 -7.0s-3.2 5.6 2.4 7.3q6 1 10-4"/></g>
+</svg></figure>
+</section>
+<section class="chapter" data-chapter data-photo="venue-morning">
+<div class="say">
+<time class="when">08:00</time>
+<h2 data-t="c2">Тетрадь становится календарём</h2>
+<p data-t="p2">Брони из приложения и те, что вы приняли сами, стоят рядом. Один час не продаётся дважды.</p>
+</div>
+<figure><img data-screen="calendar" src="assets/screens/ru/calendar.webp" alt="Календарь броней в Actra: свободные, занятые и закрытые часы" data-t-alt="a2" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="net">
+<div class="say">
+<time class="when">11:20</time>
+<h2 data-t="c3">Позвонили. 19:00 занято.</h2>
+<p data-t="p3">Добавьте бронь сами, и этот час сразу закроется и в приложении.</p>
+<dl class="both">
+<div><dt data-t="yours">Ваш календарь</dt><dd><b>19:00</b><span class="free" aria-hidden="true" data-t="free">Свободно</span><span class="taken" data-t="taken">Занято</span></dd></div>
+<div><dt data-t="theirs">Приложение игрока</dt><dd><b>19:00</b><span class="free" aria-hidden="true" data-t="free">Свободно</span><span class="taken" data-t="taken">Занято</span></dd></div>
+</dl>
+</div>
+<figure><img data-screen="walkin" src="assets/screens/ru/walkin.webp" alt="Окно новой брони в Actra" data-t-alt="a3" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="net">
+<div class="say">
+<time class="when">14:00</time>
+<h2 data-t="c4">Часы и цены задаёте вы</h2>
+<p data-t="p4">Поставьте свою цену на вечер и выходные. Закройте корт на ремонт или тренировку.</p>
+</div>
+<figure><img data-screen="prices" src="assets/screens/ru/prices.webp" alt="Часы работы и правила цен в Actra" data-t-alt="a4" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="five-a-side">
+<div class="say">
+<time class="when">21:00</time>
+<h2 data-t="c5">Вы знаете, как прошёл день</h2>
+<p data-t="p5">Брони, оплаченная выручка, загрузка и неявки. Видно, какие часы заполнены, а какие пустуют.</p>
+</div>
+<figure><img data-screen="dashboard" src="assets/screens/ru/dashboard.webp" alt="Статистика в Actra: брони, выручка и загрузка" data-t-alt="a5" width="780" height="1688" loading="lazy"></figure>
+</section>
+<section class="chapter" data-chapter data-photo="courts-above">
+<div class="say">
+<time class="when">23:00</time>
+<h2 data-t="c6">И всё это внутри Telegram</h2>
+<p data-t="p6">Новое приложение ставить не нужно. Откройте календарь из бота Actra и закройте нужный час с телефона.</p>
+</div>
+<figure><div class="over"><b>Actra</b><span data-t="mini">мини-приложение</span></div><img data-screen="calendar" src="assets/screens/ru/calendar.webp" alt="Календарь броней, открытый внутри Telegram" data-t-alt="a6" width="780" height="1688" loading="lazy"></figure>
+</section>
+</div>
+</div>
+
+<section class="shut">
+<img src="assets/photos/courts-above-1800.webp" srcset="assets/photos/courts-above-800.webp 800w, assets/photos/courts-above-1800.webp 1800w" sizes="max(100vw,140vh)" alt="" loading="lazy">
+<div class="wrap">
+<h2 data-t="end">Начните завтрашний день с календаря</h2>
+<p class="lead" data-t="endp">Ответьте на три коротких вопроса в Telegram, и мы свяжемся с вами.</p>
+<a class="btn" href="https://t.me/actraapp?start=venue_ru" data-bot="venue" data-t="connect">Подключить площадку</a>
+</div>
+</section>
+<div class="note"><p class="wrap" data-t="note">Экраны взяты из приложения Actra. Имена, площадки и цены на них приведены для примера.</p></div>
 </main>
 <footer class="foot">
 <div class="wrap">
@@ -57,6 +143,8 @@ d.lang=[h,s,n,'ru'].filter(function(c){return L.indexOf(c)>=0})[0];d.className=d
 <script src="assets/js/i18n.js"></script>
 <script src="assets/i18n/common.js"></script>
 <script src="assets/i18n/owners.js"></script>
+<script src="assets/js/story.js"></script>
+<script src="assets/js/owners.js"></script>
 <script src="assets/js/nav.js"></script>
 </body>
 </html>
